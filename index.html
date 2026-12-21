@@ -818,6 +818,26 @@ window._authReady=restoreSupabaseSession();
 }
 .sbtn.cancel-action{display:inline-flex;justify-content:center;min-width:0;max-width:100%;min-height:28px;padding:4px 7px;font-size:11px;font-weight:600;color:var(--g700)}
 .sbtn.cancel-action:hover,.sbtn.cancel-action.s-cancel{border-color:var(--red);color:var(--red)}
+/* Additive dashboard KPIs and operational charts */
+#dashPanel .dash-kpi-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.dash-kpi-action{font:inherit;text-align:left;cursor:pointer}
+.dash-kpi-action:hover,.dash-kpi-action:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+#dashboardReadyScope[hidden],#flt-awaiting[hidden]{display:none}
+.dash-operations{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+.dash-caption,.volume-legend,.volume-values{font-size:12px;color:var(--g600)}
+.dash-volume svg{display:block;width:100%;max-height:200px;margin:4px 0 8px}
+.dash-volume svg text{font:10px system-ui,sans-serif;fill:var(--g600)}
+.volume-legend{display:flex;gap:14px;justify-content:flex-end}
+.volume-legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:#acc7ed;margin-right:5px}
+.volume-legend span+span:before{background:var(--blue)}
+.volume-values summary,.dash-link{color:var(--blue);cursor:pointer;font-weight:600}
+.volume-values>div{overflow:auto}.volume-values table{border-collapse:collapse;font-size:11px}.volume-values :is(th,td){padding:5px;text-align:right}
+.dash-closing ul{margin:10px 0;padding:0;list-style:none;max-height:146px;overflow:auto}
+.dash-closing li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--g200)}
+.dash-closing li span{min-width:0;overflow-wrap:anywhere}.dash-closing time{white-space:nowrap;color:var(--g600);font-variant-numeric:tabular-nums}
+.dash-link{border:0;background:transparent;font:inherit;font-weight:600;color:var(--blue);padding:8px 0}
+@media(max-width:1350px){#dashPanel .dash-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){#dashPanel .dash-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-volume svg text{font-size:12px}}
 /* Shared application shell */
 :root{--blue:#2C519B;--blue-dark:#203e7b;--blue-light:#eaf0fb;--purple:#365994;--purple-light:#edf2fa;--g50:#f5f7fb;--g100:#f0f3f8;--g200:#dfe5ef;--g300:#cdd6e3;--g400:#65748a;--g500:#5a687c;--g900:#19263d;--r:9px;--rail:210px;--surface-shadow:0 3px 14px rgba(31,54,91,.055)}
 body{padding-left:var(--rail);height:100dvh}
@@ -1246,6 +1266,7 @@ body{padding-left:var(--rail);height:100dvh}
             <button class="sf-pill" id="flt-progress" onclick="setFilter('progress')" aria-pressed="false">In progress <span class="sf-count" id="cnt-progress">—</span></button>
             <button class="sf-pill" id="flt-review" onclick="setFilter('review')" aria-pressed="false">Under review <span class="sf-count" id="cnt-review">—</span></button>
             <button class="sf-pill" id="flt-cancel" onclick="setFilter('cancel')" aria-pressed="false" title="Cancelled campaigns across all dates">Cancelled <span class="sf-count" id="cnt-cancel">—</span></button>
+            <button class="sf-pill" hidden id="flt-awaiting" onclick="setFilter('awaiting')" aria-pressed="false">Awaiting first send</button>
             <button class="sf-pill" type="button" onclick="resetP2Filters()">Reset</button>
           </div>
           <div class="p2-filter-summary" title="Reports sent among records active today">
@@ -1357,6 +1378,7 @@ body{padding-left:var(--rail);height:100dvh}
         <div class="p3-tabs">
           <button class="p3-tab active" id="p4-tab-ready" onclick="setP4View('ready')">To send</button>
           <button class="p3-tab"        id="p4-tab-sent"  onclick="setP4View('sent')">Already sent</button>
+          <button type="button" class="p3-tab" hidden id="dashboardReadyScope" onclick="setP4View('ready')" title="Clear Dashboard selection">Dashboard selection ×</button>
         </div>
         <select class="company-filter" id="p4-company-filter" onchange="updateReviewCompanyFilter(4)" title="Filter by company">
           <option value="">All companies</option>
@@ -2027,15 +2049,15 @@ function _gfRefresh(){
   else if(currentTab===2)applyP2Filter();
 }
 
-function applyGlobalFilter(records){
+function applyGlobalFilter(records,filters=gF){
   let r=records;
-  if(gF.company)    r=r.filter(rec=>recordCompanyIds(rec).includes(gF.company));
-  if(gF.sector)     r=r.filter(rec=>recordSectorIds(rec).includes(gF.sector));
-  if(gF.store)      r=r.filter(rec=>recordStoreIds(rec).includes(gF.store));
-  if(gF.client)     r=r.filter(rec=>String(rec.client_fk)===gF.client);
-  if(gF.brand)      r=r.filter(rec=>(rec.brand_ids||[]).map(String).includes(gF.brand));
-  if(gF.sapcode)    r=r.filter(rec=>String(rec.sapcode??'').trim()===gF.sapcode);
-  if(gF.reporttype) r=r.filter(rec=>(rec.report_type_ids||[]).map(String).includes(gF.reporttype));
+  if(filters.company)    r=r.filter(rec=>recordCompanyIds(rec).includes(filters.company));
+  if(filters.sector)     r=r.filter(rec=>recordSectorIds(rec).includes(filters.sector));
+  if(filters.store)      r=r.filter(rec=>recordStoreIds(rec).includes(filters.store));
+  if(filters.client)     r=r.filter(rec=>String(rec.client_fk)===filters.client);
+  if(filters.brand)      r=r.filter(rec=>(rec.brand_ids||[]).map(String).includes(filters.brand));
+  if(filters.sapcode)    r=r.filter(rec=>String(rec.sapcode??'').trim()===filters.sapcode);
+  if(filters.reporttype) r=r.filter(rec=>(rec.report_type_ids||[]).map(String).includes(filters.reporttype));
   return r;
 }
 
@@ -2240,6 +2262,7 @@ function resetFiltersForPage(page){
     ['pending','all'].forEach(view=>document.getElementById('p3-tab-'+view)?.classList.toggle('active',view==='pending'));
   }
   if(page===4){
+    dashboardReadyFilters=null;
     const company=document.getElementById('p4-company-filter');
     if(company)company.value='';
     populateReviewSectorFilter(4);
@@ -2858,6 +2881,7 @@ function setP2View(v,toggle=false){
     button.classList.remove('active');
     button.setAttribute('aria-pressed','false');
   });
+  document.getElementById('flt-awaiting').hidden=p2Filter!=='awaiting'||v==='future';
   const selected=v==='future'?btnF:document.getElementById('flt-'+p2Filter);
   if(selected){
     selected.classList.add('active');
@@ -2926,9 +2950,80 @@ async function doLogout(){
 function showDashboard(){
   switchTab(0);
 }
+function monthlyReportingVolume(records,year){
+  const series=[Array(12).fill(0),Array(12).fill(0)];
+  for(const record of records){
+    if(record.cancelled_date||!isOperationalReportRecord(record))continue;
+    const dates=[record.first_report_date,record.email_sent_date].filter(Boolean).map(value=>String(value).slice(0,10)).sort();
+    const first=dates[0];
+    if(!first||first>todayISO)continue;
+    const index=Number(first.slice(0,4))-(year-1);
+    const month=Number(first.slice(5,7))-1;
+    if((index===0||index===1)&&month>=0&&month<12)series[index][month]++;
+  }
+  return series;
+}
+
+function monthlyReportingChart(records,year){
+  const [previous,current]=monthlyReportingVolume(records,year);
+  const lastMonth=Number(todayISO.slice(5,7))-1;
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const peak=Math.max(1,...previous,...current);
+  const magnitude=10**Math.floor(Math.log10(peak));
+  const step=Math.max(1,Math.ceil(peak/(4*magnitude/10))*magnitude/10);
+  const ceiling=step*4;
+  const y=value=>125-(value/ceiling)*104;
+  const grid=Array.from({length:5},(_,i)=>{
+    const value=step*i;
+    return `<path d="M32 ${y(value)}H508" stroke="var(--g200)"/><text x="26" y="${y(value)+3}" text-anchor="end">${Number(value.toFixed(1))}</text>`;
+  }).join('');
+  const bars=months.map((month,i)=>{
+    const x=36+i*39;
+    const bar=(value,offset,fill)=>`<rect x="${x+offset}" y="${y(value)}" width="11" height="${125-y(value)}" rx="1.5" fill="${fill}"/>`;
+    return `<g><title>${month} · ${year-1}: ${previous[i]}${i<=lastMonth?' · '+year+': '+current[i]:''}</title>
+      ${bar(previous[i],3,'#acc7ed')}${i<=lastMonth?bar(current[i],16,'var(--blue)'):''}
+      <text x="${x+15}" y="143" text-anchor="middle">${month}</text></g>`;
+  }).join('');
+  const dataRow=(label,values,cutoff)=>`<tr><th scope="row">${label}</th>${values.map((v,i)=>`<td>${i<=cutoff?v:'—'}</td>`).join('')}</tr>`;
+  return `<div class="chart-card dash-volume">
+    <div class="chart-title">Monthly reporting volume</div>
+    <div class="dash-caption">First sends · BI Insights, BI Special and BA Insights</div>
+    <div class="volume-legend"><span>${year-1}</span><span>${year}</span></div>
+    <svg viewBox="0 0 512 152" role="img" aria-label="Monthly first sends in ${year-1} and ${year}. Exact counts are in Monthly totals below.">${grid}${bars}</svg>
+    <details class="volume-values"><summary>Monthly totals</summary><div><table><thead><tr><th>Year</th>${months.map(m=>`<th scope="col">${m}</th>`).join('')}</tr></thead>
+    <tbody>${dataRow(year-1,previous,11)}${dataRow(year,current,lastMonth)}</tbody></table></div></details></div>`;
+}
+
+function dashboardClosingCard(active,today){
+  const end=new Date(today+'T00:00:00Z');
+  end.setUTCDate(end.getUTCDate()+6);
+  const through=end.toISOString().slice(0,10);
+  const rows=active.filter(r=>r.enddate>=today&&r.enddate<=through&&!r.final_delivered_report)
+    .sort((a,b)=>a.enddate.localeCompare(b.enddate)||String(a.Title||'').localeCompare(String(b.Title||'')));
+  const dayLabel=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+  return `<div class="chart-card dash-closing"><div class="chart-title">Closing in 7 days</div>
+    <div class="dash-caption">${dayLabel(today)} – ${dayLabel(through)} · final report outstanding</div>
+    ${rows.length?`<ul>${rows.map(r=>`<li><span>${esc(r.Title||r.brand||r.sapcode||'Record #'+r.id)}</span><time datetime="${esc(r.enddate)}">${dayLabel(r.enddate)}</time></li>`).join('')}</ul>`:'<p class="dash-caption">No campaigns closing in this period.</p>'}
+    <button type="button" class="dash-link" onclick="switchTab(9)">Open Closing Check →</button></div>`;
+}
+
+function openDashboardQueue(ready){
+  const filters={...gF};
+  if(ready){
+    dashboardReadyFilters=filters;
+    switchTab(4);
+  }else{
+    switchTab(2);
+    Object.assign(gF,filters);
+    cascadeGF();
+    p2All=allRec.slice();
+    setFilter('awaiting');
+  }
+}
+
 function renderDashboard(){
   const panel=document.getElementById('dashPanel');
-  if(!panel||!allRec.length) return;
+  if(!panel)return;
   const allRecF=applyGlobalFilter(allRec);
 
   const thisYear = new Date().getFullYear();
@@ -3004,7 +3099,7 @@ function renderDashboard(){
 
   panel.innerHTML=`<div class="dash">
     <!-- Stat cards: Active now | Conversion Active | Total Records | Conversion All -->
-    <div class="stat-grid">
+    <div class="stat-grid dash-kpi-grid">
       <div class="stat-card" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6);border:none;">
         <div class="sc-val" style="color:#fff;">${activeTotal}</div>
         <div class="sc-lbl" style="color:rgba(255,255,255,.85);">Active Now</div>
@@ -3015,6 +3110,12 @@ function renderDashboard(){
         <div class="sc-lbl" style="color:rgba(255,255,255,.85);">Conversion — Active</div>
         <div class="sc-sub" style="color:rgba(255,255,255,.6);">${activeSent} of ${activeTotal} active sent</div>
       </div>
+      <button type="button" class="stat-card dash-kpi-action" onclick="openDashboardQueue(false)">
+        <span class="sc-lbl">Awaiting first send</span><span class="sc-val">${activeTotal-activeSent}</span><span class="sc-sub">Active campaigns</span>
+      </button>
+      <button type="button" class="stat-card dash-kpi-action" onclick="openDashboardQueue(true)">
+        <span class="sc-lbl">Ready to send</span><span class="sc-val">${activeNow.filter(r=>r.validated_date&&!p2IsSent(r)).length}</span><span class="sc-sub">Validated, awaiting first send</span>
+      </button>
       <div class="stat-card" style="background:linear-gradient(135deg,#4c1d95,#7c3aed);border:none;">
         <div class="sc-val" style="color:#fff;">${total}</div>
         <div class="sc-lbl" style="color:rgba(255,255,255,.85);">Total Records</div>
@@ -3025,6 +3126,11 @@ function renderDashboard(){
         <div class="sc-lbl" style="color:rgba(255,255,255,.85);">Conversion — All</div>
         <div class="sc-sub" style="color:rgba(255,255,255,.6);">${sent} of ${total} sent</div>
       </div>
+    </div>
+
+    <div class="dash-row dash-operations">
+      ${monthlyReportingChart(allRecF,thisYear)}
+      ${dashboardClosingCard(activeNow,todayISO)}
     </div>
 
     <!-- ROW 1: YoY | Status breakdown | Validation pipeline -->
@@ -3954,6 +4060,7 @@ function p2RowsForScope(records,scope){
   if(scope==='cancel')return records.filter(r=>!!r.cancelled_date);
   let rows=records.filter(r=>!r.startdate||r.startdate<=todayISO);
   if(scope==='active')   rows=rows.filter(p2IsCurrentReport);
+  else if(scope==='awaiting') rows=rows.filter(r=>p2IsCurrentReport(r)&&!p2IsSent(r));
   else if(scope==='none')     rows=rows.filter(r=>!p2HasAnyStatus(r)&&!r.cancelled_date);
   else if(scope==='progress') rows=rows.filter(p2IsInProgress);
   else if(scope==='complete') rows=rows.filter(r=>p2IsSent(r)&&!r.cancelled_date);
@@ -4391,10 +4498,10 @@ async function loadP3(force=false){
     try{
       let rows;
       try{
-        rows = await sbGet('InsightsTracking?select=id,Title,client,brand,sapcode,mission_id,mission_ids,store,brand_ids,store_ids,sector_ids,report_type_ids,client_fk,company_ids,startdate,enddate,comments_status,powerbi_url,powerbi_title,contactName_Email,under_review_date,validated_date,validated_by,cancelled_date,first_report_date,email_sent_date,reporting_compliant,kpis_ok,global_feedback_received&under_review_date=not.is.null&order=under_review_date.desc');
+        rows = await sbGetAll('InsightsTracking?select=id,Title,client,brand,sapcode,mission_id,mission_ids,store,brand_ids,store_ids,sector_ids,report_type_ids,client_fk,company_ids,startdate,enddate,comments_status,powerbi_url,powerbi_title,contactName_Email,under_review_date,validated_date,validated_by,cancelled_date,first_report_date,email_sent_date,reporting_compliant,kpis_ok,global_feedback_received&or=(under_review_date.not.is.null,validated_date.not.is.null)&order=under_review_date.desc.nullslast,id.asc');
         cc_schemaReady=true;
       }catch(error){
-        rows = await sbGet('InsightsTracking?select=id,Title,client,brand,sapcode,mission_id,store,brand_ids,store_ids,sector_ids,report_type_ids,client_fk,company_ids,startdate,enddate,comments_status,powerbi_url,powerbi_title,contactName_Email,under_review_date,validated_date,validated_by,cancelled_date,first_report_date,email_sent_date&under_review_date=not.is.null&order=under_review_date.desc');
+        rows = await sbGetAll('InsightsTracking?select=id,Title,client,brand,sapcode,mission_id,store,brand_ids,store_ids,sector_ids,report_type_ids,client_fk,company_ids,startdate,enddate,comments_status,powerbi_url,powerbi_title,contactName_Email,under_review_date,validated_date,validated_by,cancelled_date,first_report_date,email_sent_date&or=(under_review_date.not.is.null,validated_date.not.is.null)&order=under_review_date.desc.nullslast,id.asc');
         rows.forEach(record=>{record.reporting_compliant=false;record.kpis_ok=false;record.global_feedback_received=false;});
         cc_schemaReady=false;
       }
@@ -4459,9 +4566,7 @@ function resetReviewFilters(page){
     ['pending','all'].forEach(view=>document.getElementById('p3-tab-'+view)?.classList.toggle('active',view==='pending'));
     renderP3();
   }else{
-    p4View='ready';
-    ['ready','sent'].forEach(view=>document.getElementById('p4-tab-'+view)?.classList.toggle('active',view==='ready'));
-    renderP4();
+    setP4View('ready');
   }
 }
 
@@ -4621,8 +4726,10 @@ function renderP3Page(body,reset){
 }
 
 let p4View='ready';
+let dashboardReadyFilters=null;
 
 function setP4View(v){
+  dashboardReadyFilters=null;
   p4View=v;
   ['ready','sent'].forEach(t=>{
     const el=document.getElementById('p4-tab-'+t);
@@ -4639,11 +4746,15 @@ function p4SetFilterOptions(id,values,label){
   select.value=unique.includes(previous)?previous:'';
 }
 
+function readyQueueSource(){
+  return dashboardReadyFilters?applyGlobalFilter(p3All,dashboardReadyFilters).filter(p2IsCurrentReport):p3All;
+}
+
 function populateP4ClientSapFilters(){
   const companyId=getCompanyFilter('p4-company-filter');
   const sectorId=getCompanyFilter('p4-sector-filter');
   const isSent=record=>!!(record.email_sent_date||record.first_report_date);
-  const source=p3All.filter(record=>(!!record.validated_date||isSent(record))&&matchesCompany(record,companyId)&&matchesSector(record,sectorId));
+  const source=readyQueueSource().filter(record=>(!!record.validated_date||isSent(record))&&matchesCompany(record,companyId)&&matchesSector(record,sectorId));
   p4SetFilterOptions('p4-client-filter',source.map(record=>shortClient(record)||record.client).filter(value=>referenceOptionAllowed('client',value)),'clients');
   p4SetFilterOptions('p4-sap-filter',source.map(record=>record.sapcode),'SAP codes');
 }
@@ -4659,7 +4770,8 @@ function renderP4(){
   // Sent BI Special records can bypass manual validation because delivery is
   // completed by the separate Power Automate flow.
   const isSent = r=>!!(r.email_sent_date||r.first_report_date);
-  const eligible = p3All.filter(r=>(!!r.validated_date||isSent(r))
+  document.getElementById('dashboardReadyScope').hidden=!dashboardReadyFilters;
+  const eligible = readyQueueSource().filter(r=>(!!r.validated_date||isSent(r))
     &&(cid4?matchesCompany(r,cid4):true)
     &&(sid4?matchesSector(r,sid4):true)
     &&(!client4||(shortClient(r)||r.client||'')===client4)
