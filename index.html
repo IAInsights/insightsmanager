@@ -3901,7 +3901,7 @@ async function saveRecord(asStandby=false){
 function applyClientFilter(reset=true){
   const cId=ms.client.selected[0]?.id||null;
   const clientBrands=cId?allBr.filter(brand=>String(brand.client_giid)===String(cId)):allBr;
-  ms.brand.all=(isNew?clientBrands:clientBrands.filter(referenceEnabled)).map(brandOption);
+  ms.brand.all=clientBrands.map(brandOption);
   ms.contact.all=(cId?allCon.filter(c=>String(c.client_id)===String(cId)):allCon).map(contactOption);
   if(reset){ms.brand.selected=[];ms.contact.selected=[];renderTags('brand');renderTags('contact');}
 }
