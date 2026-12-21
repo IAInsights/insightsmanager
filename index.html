@@ -1440,8 +1440,8 @@ body{padding-left:var(--rail);height:100dvh}
   <div class="cc-shell">
     <div class="cc-head">
       <select class="cc-filter" id="cc-period" onchange="cc_dashboardFilters=null;cc_filtersChanged()" aria-label="BI Insights closing period">
-        <option value="all">BI Insights · All pending</option>
-        <option value="week">BI Insights · Next 7 days</option>
+        <option value="week" selected>Next 7 days · BI Insights</option>
+        <option value="all">All pending · BI Insights</option>
       </select>
       <select class="cc-filter" id="cc-filter-sap" onchange="cc_render()"><option value="">All SAP codes</option></select>
       <select class="cc-filter" id="cc-filter-client" onchange="cc_filtersChanged('client')"><option value="">All clients</option></select>
@@ -7039,7 +7039,7 @@ function cc_filteredRows(source=cc_rows){
 function cc_resetFilters(){
   ['cc-filter-sap','cc-filter-client','cc-filter-agency','cc-filter-brand','cc-filter-feedback'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   cc_dashboardFilters=null;
-  document.getElementById('cc-period').value='all';
+  document.getElementById('cc-period').value='week';
   cc_selectedSectors.clear();
   const search=document.getElementById('cc-sector-search');if(search)search.value='';
   cc_populateFilters();cc_closeSectorPanel();cc_render();
