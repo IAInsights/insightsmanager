@@ -2268,7 +2268,8 @@ function accountManagerOptions(rows=allAccountManagers){
   }));
 }
 function brandOption(brand){
-  return {id:brand.id,label:brand.brand,sub:`ID ${brand.id} · Visible: ${brand.visible===true?'true':'false'}`,meta:brand};
+  const visibility=brand.visible===false?' · Hidden':brand.visible===true?' · Visible':'';
+  return {id:brand.id,label:brand.brand||'',sub:`ID ${brand.id}${visibility}`,meta:brand};
 }
 function retailersForContact(contactId){
   const linkedIds=new Set(allContactRetailers.filter(link=>String(link.contact_id)===String(contactId)).map(link=>String(link.retailer_id)));
@@ -2566,10 +2567,9 @@ async function init(){
     rc_populateTrackingPickers();
     ms.company.all   =co.map(c=>({id:c.id,label:c.name,sub:'',meta:c}));
     ms.client.all    =cl.filter(referenceEnabled).map(clientOption);
-    ms.brand.all     =br.filter(referenceEnabled).map(brandOption);
     ms.store.all     =st.filter(referenceEnabled).map(s=>({id:s.id,label:s.store,sub:`ID ${s.id}`,meta:s}));
     ms.sector.all    =sec.map(s=>({id:s.id,label:s.Name,sub:`ID ${s.id}`,meta:s}));
-    ms.contact.all   =con.map(contactOption);
+    applyClientFilter(false);
     ms.accountmanager.all=accountManagerOptions();
     ms.reporttype.all=allRT.map(r=>({id:r.id,label:r.type,sub:'',meta:r}));
     renderList();
@@ -3033,6 +3033,7 @@ function clearForm(){
   document.getElementById('f-startdate').value='';
   document.getElementById('f-enddate').value='';
   KEYS.forEach(k=>{ms[k].selected=[];renderTags(k);});
+  applyClientFilter(false);
   updateMissionRequirement();
   clearMissionSuggestions();
 }
@@ -3899,7 +3900,8 @@ async function saveRecord(asStandby=false){
 // ── Dependent filters ──────────────────────────────────────────────────────
 function applyClientFilter(reset=true){
   const cId=ms.client.selected[0]?.id||null;
-  ms.brand.all  =(cId?allBr.filter(b=>String(b.client_giid)===String(cId)):allBr).filter(referenceEnabled).map(brandOption);
+  const clientBrands=cId?allBr.filter(brand=>String(brand.client_giid)===String(cId)):allBr;
+  ms.brand.all=(isNew?clientBrands:clientBrands.filter(referenceEnabled)).map(brandOption);
   ms.contact.all=(cId?allCon.filter(c=>String(c.client_id)===String(cId)):allCon).map(contactOption);
   if(reset){ms.brand.selected=[];ms.contact.selected=[];renderTags('brand');renderTags('contact');}
 }
@@ -3978,8 +3980,7 @@ function renderTags(key){
   if(!ms[key].selected.length){ph.style.display='';}
   else{ph.style.display='none';ms[key].selected.forEach(o=>{
     const showId=['client','brand','sector','store'].includes(key);
-    const visibility=key==='brand'?` · Visible: ${o.meta?.visible===true?'true':'false'}`:'';
-    const tagLabel=`${o.label}${showId?' · ID '+o.id:''}${visibility}`;
+    const tagLabel=key==='brand'?`${o.label} · ${o.sub}`:`${o.label}${showId?' · ID '+o.id:''}`;
     const t=document.createElement('div');t.className='tag';t.innerHTML=`<span>${esc(tagLabel)}</span><div class="tagx" onclick="event.stopPropagation();removeTag('${key}',${o.id})"></div>`;trig.insertBefore(t,ph);
   });}
   if(key==='contact')renderContactRetailerSummary();
@@ -5342,10 +5343,9 @@ async function refreshEntryForm(){
     filtRec=applyGlobalFilter(allRec);
     ms.company.all   =co.map(c=>({id:c.id,label:c.name,sub:'',meta:c}));
     ms.client.all    =cl.filter(referenceEnabled).map(clientOption);
-    ms.brand.all     =br.filter(referenceEnabled).map(brandOption);
     ms.store.all     =st.filter(referenceEnabled).map(s=>({id:s.id,label:s.store,sub:`ID ${s.id}`,meta:s}));
     ms.sector.all    =sec.map(s=>({id:s.id,label:s.Name,sub:`ID ${s.id}`,meta:s}));
-    ms.contact.all   =con.map(contactOption);
+    applyClientFilter(false);
     ms.accountmanager.all=accountManagerOptions();
     ms.reporttype.all=allRT.map(r=>({id:r.id,label:r.type,sub:'',meta:r}));
     populateCompanyFilters();
