@@ -954,6 +954,47 @@ body{padding-left:var(--rail);height:100dvh}
 #rc_area table tbody>tr>td:nth-child(11):not([colspan])::before{content:"Turnover"}
 #rc_area table tbody>tr>td:nth-child(12):not([colspan])::before{content:"Status"}
 }
+/* Dashboard layout */
+.dash-chart-toggle{display:none}
+.dash-rank-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 3ch;align-items:center;gap:8px;min-height:18px;color:var(--g700);font-size:12px}
+.dash-rank-row>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-rank-row b{text-align:right;font-variant-numeric:tabular-nums}
+.dash-rank-track,.dash-rank-track i{display:block;height:7px;border-radius:5px}
+.dash-rank-track{background:var(--g100)}.dash-rank-track i{opacity:.88}
+@media(min-width:1001px){
+ #dashPanel{max-width:none!important;height:100%;padding:clamp(7px,1vh,14px) clamp(8px,1vw,20px)!important}
+ #dashPanel .dash{max-width:none;height:100%;display:grid;grid-template-rows:auto minmax(137px,1.2fr) minmax(100px,.8fr) minmax(155px,1fr);gap:clamp(6px,1vh,12px)}
+ .dash-visuals{display:contents}
+ #dashPanel .dash-kpi-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #dashPanel :is(.stat-grid,.dash-row){margin:0;gap:clamp(6px,.7vw,14px);min-height:0}
+ #dashPanel .stat-card{padding:clamp(7px,1.2vh,14px) clamp(8px,.9vw,18px)!important;gap:2px}
+ #dashPanel .sc-val{font-size:clamp(21px,3.2vh,32px);line-height:1.1}
+ #dashPanel .sc-lbl{line-height:1.2}#dashPanel .sc-sub{line-height:1.2}
+ #dashPanel .chart-card{min-width:0;min-height:0;padding:clamp(7px,1vh,14px) clamp(8px,.8vw,16px)}
+ #dashPanel .chart-title{line-height:1.2;margin:0 0 5px}
+ .dash-operations .dash-volume{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr) auto;align-items:center;position:relative}
+ .dash-volume .chart-title,.dash-volume .volume-values,.dash-volume svg{grid-column:1/-1}
+ .dash-volume .volume-legend{gap:8px}
+ .dash-volume svg{height:100%;max-height:none;min-height:0;margin:0}
+ .volume-values[open]>div{position:absolute;bottom:30px;left:8px;right:8px;background:white;border:1px solid var(--g200);padding:6px;box-shadow:var(--surface-shadow);border-radius:8px}
+ .dash-operations .dash-closing{display:flex;flex-direction:column}
+ .dash-closing ul{min-height:0;max-height:none;margin:5px 0;overflow:auto}
+ .dash-closing li{padding:5px 0}.dash-closing .dash-link{align-self:flex-start;margin-top:auto;padding:4px 0}
+ #dashPanel .dash-donuts>.chart-card{display:grid!important;grid-template-columns:minmax(48px,.7fr) minmax(0,1.45fr);grid-template-rows:auto minmax(0,1fr);column-gap:10px;align-items:center}
+ .dash-donuts .chart-title{grid-column:1/-1}
+ .dash-donuts svg{display:block;width:100%;height:100%;max-width:130px;max-height:130px;justify-self:center}
+ .dash-donuts svg+div{min-width:0}.dash-donuts svg+div>div{line-height:1.2}
+ #dashPanel .dash-row-triple .chart-card{display:flex;flex-direction:column;overflow:auto}
+ #dashPanel .dash-rank-row{flex:1 0 auto;min-height:15px;max-height:29px;font-size:clamp(11px,.8vw,13px)}
+}
+@media(max-width:760px){
+ #dashPanel{padding:10px!important}.dash-visuals{display:none}
+ #dashPanel.charts-expanded .dash-visuals{display:block}
+ #dashPanel .dash-kpi-grid{gap:8px;margin-bottom:8px}
+ #dashPanel .stat-card{padding:11px!important;gap:3px}
+ #dashPanel .stat-card .sc-val{font-size:24px}
+ .dash-chart-toggle{display:block;margin:4px 0 12px;width:100%;min-height:40px;border:1px solid var(--g300);border-radius:9px;background:white;color:var(--blue);font:inherit;font-weight:650;cursor:pointer}
+}
 </style>
 <!-- HEADER -->
 <div class="header" id="appRail" role="navigation" aria-label="Pages">
@@ -3016,6 +3057,12 @@ function openDashboardQueue(ready){
   }
 }
 
+function toggleDashboardCharts(button){
+  const expanded=document.getElementById('dashPanel').classList.toggle('charts-expanded');
+  button.setAttribute('aria-expanded',String(expanded));
+  button.textContent=expanded?'Hide charts':'Show charts';
+}
+
 function renderDashboard(){
   const panel=document.getElementById('dashPanel');
   if(!panel)return;
@@ -3045,15 +3092,11 @@ function renderDashboard(){
   allRecF.forEach(r=>{const k=r.client||'—';compMap[k]=(compMap[k]||0)+1;});
   const topComp=Object.entries(compMap).sort((a,b)=>b[1]-a[1]).slice(0,7);
   const maxComp=topComp[0]?.[1]||1;
-  const barRows=topComp.map(([name,cnt],i)=>`<div style="margin-bottom:10px;">
-    <div style="font-size:11.5px;color:var(--g600);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(name)}">${esc(name)}</div>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <div style="flex:1;height:14px;background:var(--g100);border-radius:7px;overflow:hidden;">
-        <div style="width:${Math.round(cnt/maxComp*100)}%;height:100%;border-radius:7px;background:${PALETTE[i%PALETTE.length]};opacity:.85;"></div>
-      </div>
-      <div style="font-size:11.5px;font-weight:700;color:var(--g600);min-width:24px;text-align:right;">${cnt}</div>
-    </div>
-  </div>`).join('');
+  const rankRow=(name,count,max,color)=>`<div class="dash-rank-row">
+    <span title="${esc(name)}">${esc(name)}</span>
+    <span class="dash-rank-track"><i style="width:${Math.round(count/max*100)}%;background:${color}"></i></span><b>${count}</b>
+  </div>`;
+  const barRows=topComp.map(([name,count],i)=>rankRow(name,count,maxComp,PALETTE[i%PALETTE.length])).join('');
 
   // ─ Report type breakdown ─
   const typeMap={};
@@ -3064,15 +3107,8 @@ function renderDashboard(){
   });
   const topTypes=Object.entries(typeMap).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const maxType=topTypes[0]?.[1]||1;
-  const typeRows=topTypes.length ? topTypes.map(([name,cnt])=>`<div style="margin-bottom:10px;">
-    <div style="font-size:11.5px;color:var(--g600);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(name)}">${esc(name)}</div>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <div style="flex:1;height:14px;background:var(--g100);border-radius:7px;overflow:hidden;">
-        <div style="width:${Math.round(cnt/maxType*100)}%;height:100%;border-radius:7px;background:var(--purple);opacity:.75;"></div>
-      </div>
-      <div style="font-size:11.5px;font-weight:700;color:var(--g600);min-width:24px;text-align:right;">${cnt}</div>
-    </div>
-  </div>`).join('') : '<div style="font-size:12px;color:var(--g400);padding:8px 0;">No report type data yet.</div>';
+  const typeRows=topTypes.length?topTypes.map(([name,count])=>rankRow(name,count,maxType,'var(--purple)')).join('')
+    :'<div class="dash-caption">No report type data yet.</div>';
 
   // ─ Donut — scoped to ACTIVE NOW only ─
   const {rows:activeNow,total:activeTotal,sent:activeSent,rate:activeRate}=activeReportingStats(allRecF);
@@ -3123,13 +3159,15 @@ function renderDashboard(){
       </div>
     </div>
 
+    <button type="button" class="dash-chart-toggle" aria-controls="dashVisuals" aria-expanded="${panel.classList.contains('charts-expanded')}" onclick="toggleDashboardCharts(this)">${panel.classList.contains('charts-expanded')?'Hide charts':'Show charts'}</button>
+    <div class="dash-visuals" id="dashVisuals">
     <div class="dash-row dash-operations">
       ${monthlyReportingChart(allRecF,thisYear)}
       ${dashboardClosingCard(activeNow,todayISO)}
     </div>
 
     <!-- ROW 1: YoY | Status breakdown | Validation pipeline -->
-    <div class="dash-row" style="grid-template-columns:1fr 1fr 1fr;align-items:stretch;">
+    <div class="dash-row dash-donuts" style="grid-template-columns:1fr 1fr 1fr;align-items:stretch;">
 
       <!-- YoY comparison — donut -->
       <div class="chart-card" style="display:flex;flex-direction:column;align-items:center;">
@@ -3247,17 +3285,11 @@ function renderDashboard(){
           });});
           const top=Object.entries(coMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
           const mx=top[0]?.[1]||1;
-          return top.length?top.map(([n,c],i)=>`<div style="margin-bottom:10px;">
-            <div style="font-size:11.5px;color:var(--g600);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(n)}">${esc(n)}</div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <div style="flex:1;height:14px;background:var(--g100);border-radius:7px;overflow:hidden;">
-                <div style="width:${Math.round(c/mx*100)}%;height:100%;border-radius:7px;background:${PALETTE[i%PALETTE.length]};opacity:.85;"></div>
-              </div>
-              <div style="font-size:11.5px;font-weight:700;color:var(--g600);min-width:24px;text-align:right;">${c}</div>
-            </div>
-          </div>`).join(''):'<div style="color:var(--g400);font-size:12px;">No company data yet.</div>';
+          return top.length?top.map(([name,count],i)=>rankRow(name,count,mx,PALETTE[i%PALETTE.length])).join('')
+            :'<div class="dash-caption">No company data yet.</div>';
         })()}
       </div>
+    </div>
     </div>
   </div>`;
 }
