@@ -557,6 +557,11 @@ tr.cancelled-row .rec-title{text-decoration:line-through;}
 .rc-kpi-static:hover{transform:none;border-color:var(--g200);box-shadow:0 1px 3px rgba(0,0,0,.05);}
 #rc_stats{padding:10px 16px!important;background:var(--g50)!important;border-bottom:1px solid var(--g200)!important}#rc_kpis{display:grid!important;grid-template-columns:repeat(9,minmax(88px,1fr));gap:8px!important;align-items:stretch;width:100%}.rc-kpi{min-width:0;padding:8px 10px;border:1px solid var(--g200)!important;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06)!important}.rc-kpi:hover{transform:translateY(-1px);border-color:var(--kpi-color)!important}.rc-kpi.active{border-color:var(--kpi-color)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--kpi-color) 18%,transparent)!important}.rc-kpi span:first-child{font-size:18px!important}.rc-kpi span:last-child{font-size:9px!important}#rc_area{border:1.5px solid var(--g300)!important;border-radius:8px!important;box-shadow:0 2px 7px rgba(0,0,0,.07)!important}#rc_area tbody td{border-bottom:1px solid var(--g100)}#rc_area tbody tr:nth-child(even){background:var(--g50)}#rc_area tbody tr:hover{background:var(--blue-light)!important}
 @media(max-width:1100px){#rc_kpis{grid-template-columns:repeat(3,minmax(100px,1fr))}}
+.led-date-range{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-width:0}
+.led-date-range label{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--g600)}
+.led-date-range input:invalid{border-color:var(--red)}
+@media(max-width:1000px){body:not(.filters-open) .led-date-range{display:none}}
+
 /* Items manager */
 .items-toolbar{background:#fff;border-bottom:1px solid var(--g200);padding:12px 20px;display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap;}
 .items-title{font-size:16px;font-weight:750;color:var(--g900);margin-right:8px;}
@@ -1723,6 +1728,10 @@ body{padding-left:var(--rail);height:100dvh}
     <select class="led-control" id="ledBrandFilter" onchange="led_scheduleLoad(true)"><option value="">All brands</option></select>
     <select class="led-control" id="ledStoreFilter" onchange="led_scheduleLoad(true)"><option value="">All stores</option></select>
     <select class="led-control" id="ledPromoterFilter" onchange="led_scheduleLoad(true)"><option value="">All promoters</option></select>
+    <div class="led-date-range" role="group" aria-label="Report date range">
+      <label>From <input class="led-control" type="date" id="ledFrom" onchange="led_scheduleLoad(true)"></label>
+      <label>To <input class="led-control" type="date" id="ledTo" onchange="led_scheduleLoad(true)"></label>
+    </div>
     <button class="led-btn" onclick="led_resetFilters()">Reset</button>
     <button class="led-btn" onclick="led_loadPage()">Refresh</button>
     <span id="ledSummary" style="margin-left:auto;color:var(--g500);font-size:10.5px;">Not loaded</span>
@@ -5658,6 +5667,8 @@ function led_scheduleLoad(resetPage=false){
   led_loadTimer=setTimeout(led_loadPage,300);
 }
 function led_resetFilters(){
+  document.getElementById('ledFrom').value='';
+  document.getElementById('ledTo').value='';
   led_clearEntityFilters();
   led_page=1;
   led_loadPage();
@@ -5676,6 +5687,7 @@ function led_applyEntityFilter(url,key,selectedId){
   }
 }
 async function led_loadPage(){
+  clearTimeout(led_loadTimer);
   const requestId=++led_loadRequest;
   const config=led_config();
   document.getElementById('ledTitle').textContent=config.label;
@@ -5690,9 +5702,29 @@ async function led_loadPage(){
   led_applyEntityFilter(url,'brand',brandId);
   led_applyEntityFilter(url,'store',storeId);
   led_applyEntityFilter(url,'promoter',promoterId);
+  const from=document.getElementById('ledFrom');
+  const to=document.getElementById('ledTo');
+  from.max=to.value;
+  to.min=from.value;
+  if(!from.validity.valid||!to.validity.valid){
+    led_rows=[];led_total=0;
+    const message=from.validity.badInput||to.validity.badInput?'Enter a complete date.':'The end date must be on or after the start date.';
+    area.innerHTML=`<div class="led-empty" role="status">${message}</div>`;
+    document.getElementById('ledSummary').textContent='Check date range';
+    document.getElementById('ledPager').style.display='none';
+    return;
+  }
+  const dateColumn=led_quoteColumn(config.date);
+  if(from.value)url.searchParams.append(dateColumn,`gte.${from.value}`);
+  if(to.value){
+    // The next-day bound includes records throughout the selected end date.
+    const nextDay=to.valueAsDate;
+    nextDay.setUTCDate(nextDay.getUTCDate()+1);
+    url.searchParams.append(dateColumn,`lt.${nextDay.toISOString().split('T')[0]}`);
+  }
   const first=(led_page-1)*led_pageSize;
   try{
-    const response=await authenticatedFetch(url.toString(),{headers:{'Range-Unit':'items','Range':`${first}-${first+led_pageSize-1}`,'Prefer':'count=planned'}});
+    const response=await authenticatedFetch(url.toString(),{headers:{'Range-Unit':'items','Range':`${first}-${first+led_pageSize-1}`,'Prefer':from.value||to.value?'count=exact':'count=planned'}});
     if(!response.ok)throw new Error(await response.text()||`HTTP ${response.status}`);
     const rows=await response.json();
     if(requestId!==led_loadRequest)return;
