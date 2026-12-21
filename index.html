@@ -816,6 +816,8 @@ window._authReady=restoreSupabaseSession();
  body:not(.record-detail-open) :is(.wf-list,.cc-list){max-height:none}
  body.record-detail-open .wf-layout{min-height:0}
 }
+.sbtn.cancel-action{display:inline-flex;justify-content:center;min-width:0;max-width:100%;min-height:28px;padding:4px 7px;font-size:11px;font-weight:600;color:var(--g700)}
+.sbtn.cancel-action:hover,.sbtn.cancel-action.s-cancel{border-color:var(--red);color:var(--red)}
 /* Shared application shell */
 :root{--blue:#2C519B;--blue-dark:#203e7b;--blue-light:#eaf0fb;--purple:#365994;--purple-light:#edf2fa;--g50:#f5f7fb;--g100:#f0f3f8;--g200:#dfe5ef;--g300:#cdd6e3;--g400:#65748a;--g500:#5a687c;--g900:#19263d;--r:9px;--rail:210px;--surface-shadow:0 3px 14px rgba(31,54,91,.055)}
 body{padding-left:var(--rail);height:100dvh}
@@ -1243,6 +1245,7 @@ body{padding-left:var(--rail);height:100dvh}
             <button class="sf-pill" id="p2BtnFuture" onclick="setP2View('future',true)" aria-pressed="false">Coming soon <span class="sf-count" id="p2FutureCount">—</span></button>
             <button class="sf-pill" id="flt-progress" onclick="setFilter('progress')" aria-pressed="false">In progress <span class="sf-count" id="cnt-progress">—</span></button>
             <button class="sf-pill" id="flt-review" onclick="setFilter('review')" aria-pressed="false">Under review <span class="sf-count" id="cnt-review">—</span></button>
+            <button class="sf-pill" id="flt-cancel" onclick="setFilter('cancel')" aria-pressed="false" title="Cancelled campaigns across all dates">Cancelled <span class="sf-count" id="cnt-cancel">—</span></button>
             <button class="sf-pill" type="button" onclick="resetP2Filters()">Reset</button>
           </div>
           <div class="p2-filter-summary" title="Reports sent among records active today">
@@ -3379,17 +3382,17 @@ function renderEFLanding(){
   const source=filtRec||[];
   const statusFilter=document.getElementById('ef-status-filter')?.value||'all';
   const active=source
-    .filter(isInRange)
-    .filter(record=>efAllowedReportTypes(record).length)
+    .filter(p2IsCurrentReport)
     .filter(record=>efMatchesStatus(record,'active',statusFilter))
     .sort((a,b)=>Number(!!a.first_report_date)-Number(!!b.first_report_date)||String(a.enddate||'').localeCompare(String(b.enddate||'')));
   const upcoming=source
-    .filter(record=>record.startdate&&record.startdate>todayISO)
+    .filter(record=>!record.cancelled_date&&record.startdate&&record.startdate>todayISO)
     .filter(record=>efAllowedReportTypes(record).length)
     .filter(record=>efMatchesStatus(record,'upcoming',statusFilter))
     .sort((a,b)=>String(a.startdate).localeCompare(String(b.startdate)));
+  const showingCancelled=statusFilter==='cancelled';
   const past=source
-    .filter(record=>record.enddate&&record.enddate<todayISO)
+    .filter(record=>showingCancelled?!!record.cancelled_date:record.enddate&&record.enddate<todayISO)
     .filter(record=>efMatchesStatus(record,'past',statusFilter))
     .sort((a,b)=>String(b.enddate||'').localeCompare(String(a.enddate||'')));
   const provisional=[...active,...upcoming].filter(record=>!missionIdsForRecord(record).length);
@@ -3413,8 +3416,8 @@ function renderEFLanding(){
   const pastRoot=document.getElementById('efPastRecords');
   if(pastRoot)pastRoot.innerHTML=`<section class="ef-section" style="margin-top:24px;">
     <div class="ef-section-head" onclick="toggleSection('efPastTable','efPastCaret')">
-      <strong>Past records</strong><span class="ef-section-count">${past.length} record${past.length===1?'':'s'}</span><span class="ef-section-caret" id="efPastCaret">▲</span>
-    </div><div id="efPastTable">${past.length?buildEFRecordTable(past,'past'):'<div class="ef-empty">No past records match this status.</div>'}</div>
+      <strong>${showingCancelled?'Cancelled records':'Past records'}</strong><span class="ef-section-count">${past.length} record${past.length===1?'':'s'}</span><span class="ef-section-caret" id="efPastCaret">▲</span>
+    </div><div id="efPastTable">${past.length?buildEFRecordTable(past,'past'):'<div class="ef-empty">No records match this status.</div>'}</div>
   </section>`;
 }
 function showEdit(){
@@ -3907,7 +3910,7 @@ const p2IsActive=r=>isInRange(r);
 const p2IsSent=r=>!!(r.first_report_date||r.email_sent_date);
 const p2HasAnyStatus=r=>!!(p2IsSent(r)||r.under_review_date||r.not_sent_date);
 // Keep Active Now aligned with New Record & List (date range + its three report types).
-const p2IsCurrentReport=r=>p2IsActive(r)&&isOperationalReportRecord(r);
+const p2IsCurrentReport=r=>!r.cancelled_date&&p2IsActive(r)&&isOperationalReportRecord(r);
 const p2IsInProgress=r=>!p2IsSent(r)&&!r.under_review_date&&!r.not_sent_date&&!r.cancelled_date;
 const p2IsUnderReview=r=>!!r.under_review_date&&!r.validated_date&&!p2IsSent(r)&&!r.cancelled_date;
 
@@ -3948,6 +3951,7 @@ function toggleP2Sort(){
 
 function p2RowsForScope(records,scope){
   if(scope==='all')return records.slice();
+  if(scope==='cancel')return records.filter(r=>!!r.cancelled_date);
   let rows=records.filter(r=>!r.startdate||r.startdate<=todayISO);
   if(scope==='active')   rows=rows.filter(p2IsCurrentReport);
   else if(scope==='none')     rows=rows.filter(r=>!p2HasAnyStatus(r)&&!r.cancelled_date);
@@ -3955,7 +3959,6 @@ function p2RowsForScope(records,scope){
   else if(scope==='complete') rows=rows.filter(r=>p2IsSent(r)&&!r.cancelled_date);
   else if(scope==='review')   rows=rows.filter(p2IsUnderReview);
   else if(scope==='notsent')  rows=rows.filter(r=>!!r.not_sent_date&&!r.cancelled_date);
-  else if(scope==='cancel')   rows=rows.filter(r=>!!r.cancelled_date);
   return rows;
 }
 function applyP2Filter(){
@@ -4003,6 +4006,7 @@ function renderP2Stats(all){
   const notsent=p2RowsForScope(all,'notsent').length;
   const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
   set('cnt-all',all.length);
+  set('cnt-cancel',p2RowsForScope(all,'cancel').length);
   set('cnt-active',  active.total);
   set('cnt-none',    none);
   set('cnt-progress',prog);
@@ -4017,22 +4021,21 @@ function renderP2(){
   const cnt=document.getElementById('p2ActiveCount');
   if(cnt) cnt.textContent=`(${p2Filt.length})`;
   if(!p2Filt.length){tbody.innerHTML='<tr><td colspan="10" class="p2-empty">No records match.</td></tr>';return;}
-  // Sort active: no status → under review → report sent → cancelled
+  // In the active group, show pending work before sent reports.
   const activeStatusRank=r=>{
-    if(r.cancelled_date) return 3;
-    if(r.first_report_date) return 2;   // sent — last
+    if(p2IsSent(r)) return 2;   // sent — last
     if(r.under_review_date) return 1;   // under review — middle
     return 0;                            // no status — first
   };
-  const active    = p2Filt.filter(r=>p2Filter!=='cancel'&&p2IsCurrentReport(r))
+  const active    = p2Filt.filter(p2IsCurrentReport)
                            .sort((a,b)=>activeStatusRank(a)-activeStatusRank(b));
   const otherActive=p2Filt.filter(r=>p2IsActive(r)&&!p2IsCurrentReport(r)&&!r.cancelled_date);
   const isFuture=r=>!!(r.startdate&&r.startdate>todayISO);
-  const future    = p2Filt.filter(isFuture);
+  const future    = p2Filt.filter(r=>isFuture(r)&&!r.cancelled_date);
   const noStatus  = p2Filt.filter(r=>!isFuture(r)&&!p2IsActive(r)&&!p2HasAnyStatus(r)&&!r.cancelled_date);
   const inProgress= p2Filt.filter(r=>!isFuture(r)&&!p2IsActive(r)&&p2HasAnyStatus(r)&&!p2IsSent(r)&&!r.cancelled_date);
   const complete  = p2Filt.filter(r=>!isFuture(r)&&!p2IsActive(r)&&p2IsSent(r)&&!r.cancelled_date);
-  const cancelled = p2Filt.filter(r=>!isFuture(r)&&r.cancelled_date&&(p2Filter==='cancel'||!p2IsCurrentReport(r)));
+  const cancelled = p2Filt.filter(r=>!!r.cancelled_date);
   let h='';
   const sec=(rows,label,cls='')=>{if(!rows.length)return;h+=`<tr class="sec-row ${cls}"><td colspan="10">${label} (${rows.length})</td></tr>`;h+=rows.map(p2Row).join('');};
   sec(active,`Active now — today is ${fdToday()}`,'act');
@@ -4129,6 +4132,11 @@ function p2Row(r){
 function sBtn(r,col,label,doneClass){
   const v=r[col],cls=v?doneClass:'',ds=v?fd(v):'Click to set';
   const hint=v?`${label}: ${fd(v)}. Click to clear.`:`${label}: click to set.`;
+  if(col==='cancelled_date'){
+    const action=v?'Restore':'Cancel';
+    const description=v?'Restore cancelled campaign':'Cancel campaign';
+    return `<button type="button" class="sbtn cancel-action ${cls}" title="${description}" aria-label="${description}: ${esc(r.Title||r.id)}" onclick="toggleStatus(${r.id},'cancelled_date',${!!v})">${action}</button>`;
+  }
   if(col==='under_review_date'&&v&&!p2IsUnderReview(r)){
     const stage=efRecordStatus(r).label;
     return `<button type="button" class="sbtn review-history" title="${esc(hint)}" aria-label="${esc(stage+'. '+hint)}" onclick="toggleStatus(${r.id},'under_review_date',true)"><span class="sbtn-lbl">${esc(stage)}</span><span class="sbtn-date">Reviewed ${esc(fd(v))}</span></button>`;
@@ -4191,7 +4199,10 @@ async function clearNotSent(id){
 
 async function toggleStatus(id,col,has){
   const label={first_report_date:'Report Sent',under_review_date:'Under Review',cancelled_date:'Cancelled'}[col]||'status';
-  if(!window.confirm(has?`Clear the ${label} date for this record?`:`Set ${label} to today for this record?`))return;
+  const prompt=col==='cancelled_date'
+    ?(has?'Restore this cancelled campaign?':'Cancel this campaign and remove it from active reporting?')
+    :(has?`Clear the ${label} date for this record?`:`Set ${label} to today for this record?`);
+  if(!window.confirm(prompt))return;
   try{
     showLoad(true);
     const val=has?null:new Date().toISOString().split('T')[0];
