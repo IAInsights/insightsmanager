@@ -811,6 +811,30 @@ window._authReady=restoreSupabaseSession();
 
 <style>
 .detail-back{display:none}.ef-status.ready,.sbtn.review-history{background:#eaf0fb;color:#2C519B}
+.entry-report-heading{grid-column:1/-1;font-size:15px;color:var(--g900);margin:8px 0 0;padding-top:16px;border-top:1px solid var(--g200)}
+.entry-report-reason{grid-column:1/-1}.entry-report-reason[hidden]{display:none}
+#f-delivery-note{font-size:11px;color:var(--g600)}
+.p2-table{table-layout:fixed;font-size:12px;color:var(--g900)}
+.p2-table thead th{white-space:normal}
+.p2-table th:nth-child(1){width:22%}.p2-table th:nth-child(2){width:11%}
+.p2-table th:nth-child(3){width:12%}.p2-table th:nth-child(4){width:10%}
+.p2-table th:nth-child(5){width:15%}.p2-table th:nth-child(7){width:10%}.p2-table th:last-child{width:46px}
+.p2-item{--row-bg:white;--state-ink:var(--g600);line-height:1.45;overflow-wrap:anywhere}
+.p2-tone-sent{--row-bg:#eff8f1;--state-ink:#27663d}
+.p2-tone-not-sent{--row-bg:#fff0f0;--state-ink:#992f39}
+.p2-tone-cancelled{--row-bg:#f0f1f3;--state-ink:#4c5561}
+.p2-tone-review{--row-bg:#fff8e2;--state-ink:#795308}
+.p2-table tbody tr.p2-item,.p2-table tbody tr.p2-item td{background:var(--row-bg)}
+.p2-secondary,.p2-note strong{color:var(--g600);font-size:11px}
+.p2-state{display:inline-block;color:var(--state-ink);font-size:10px;font-weight:700}
+.p2-note strong{display:block}.p2-note div{white-space:pre-wrap}.p2-note+.p2-note{margin-top:5px}
+.p2-expand,.p2-edit{font:inherit;color:#2C519B;cursor:pointer;background:transparent}
+.p2-expand{border:0;font-weight:700;padding:3px}
+.p2-edit{display:inline-grid;place-items:center;border:1px solid var(--g300);background:white;border-radius:6px;width:30px;height:30px}
+.p2-edit svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linejoin:round}
+.p2-edit:hover,.p2-edit:focus-visible{background:var(--blue-light)}
+.p2-table caption{text-align:left;padding:8px;font-weight:650;color:var(--g700)}
+@media(min-width:761px){.p2-table{min-width:830px}}
 @media(max-width:760px){
  .detail-back{display:block;align-self:flex-start;padding:10px 12px;background:white;color:#2C519B;font-weight:650;border:0;cursor:pointer}
  body:not(.record-detail-open) :is(.wf-detail,.cc-detail){display:none}
@@ -891,7 +915,7 @@ body{padding-left:var(--rail);height:100dvh}
  :is(.p2-table,#rc_area table,.ef-table,.cc-table,.wf-table) tbody{display:grid;gap:8px;padding:5px}
  :is(.p2-table,#rc_area table,.ef-table,.cc-table,.wf-table) tbody>tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;border:1px solid var(--g200);border-radius:12px;background:white;gap:6px}
  :is(.p2-table,#rc_area table,.ef-table,.cc-table,.wf-table) tbody>tr>td{display:block;min-width:0!important;max-width:none!important;width:auto!important;height:auto;white-space:normal;overflow-wrap:anywhere;text-align:left!important;border:0;padding:3px!important}
- :is(.p2-table,#rc_area table,.ef-table,.cc-table,.wf-table) td[colspan],.p2-table tr>td:is(:first-child,:nth-child(4),:nth-child(9),:nth-child(10)),.ef-table td:nth-child(2){grid-column:1/-1}
+ :is(.p2-table,#rc_area table,.ef-table,.cc-table,.wf-table) td[colspan],.p2-table tr>td:is(:first-child,:nth-child(6)),.ef-table td:nth-child(2){grid-column:1/-1}
  .p2-table td::before,.ef-table td::before,.wf-table td::before,.cc-table td::before,#rc_area td::before{display:block;font-size:10px;font-weight:650;color:var(--g500);margin-bottom:3px}
  .p2-table .sec-row{display:block;border:0;background:transparent}.p2-table td.p2-status-action{border:0;text-align:left}.p2-table :is(input,textarea){max-width:100%}
  .ef-record-name,.ef-record-meta{white-space:normal}.wf-list .selected,.cc-list .selected{outline:2px solid var(--blue);outline-offset:-2px}
@@ -905,16 +929,14 @@ body{padding-left:var(--rail);height:100dvh}
  body.filters-open :is(.rc-toolbar,.cc-head,.items-toolbar,.led-toolbar){max-height:46dvh;overflow:auto}.p3-top{justify-content:flex-start}
 }
 @media(max-width:760px){
-.p2-table tbody>tr>td:nth-child(1):not([colspan])::before{content:"Record"}
-.p2-table tbody>tr>td:nth-child(2):not([colspan])::before{content:"Sector / Store"}
-.p2-table tbody>tr>td:nth-child(3):not([colspan])::before{content:"Dates"}
-.p2-table tbody>tr>td:nth-child(4):not([colspan])::before{content:"Report type / Comments"}
-.p2-table tbody>tr>td:nth-child(5):not([colspan])::before{content:"Cancelled"}
-.p2-table tbody>tr>td:nth-child(6):not([colspan])::before{content:"Not sent"}
-.p2-table tbody>tr>td:nth-child(7):not([colspan])::before{content:"Report sent"}
-.p2-table tbody>tr>td:nth-child(8):not([colspan])::before{content:"Under review"}
-.p2-table tbody>tr>td:nth-child(9):not([colspan])::before{content:"Status comments"}
-.p2-table tbody>tr>td:nth-child(10):not([colspan])::before{content:"Power BI"}
+.p2-table tbody>tr>td:nth-child(1):not([colspan])::before{content:"Campaign / Client"}
+.p2-table tbody>tr>td:nth-child(2):not([colspan])::before{content:"SAP / Mission"}
+.p2-table tbody>tr>td:nth-child(3):not([colspan])::before{content:"Start / End dates"}
+.p2-table tbody>tr>td:nth-child(4):not([colspan])::before{content:"Sector / Store"}
+.p2-table tbody>tr>td:nth-child(5):not([colspan])::before{content:"Report type / Power BI"}
+.p2-table tbody>tr>td:nth-child(6):not([colspan])::before{content:"Comments"}
+.p2-table tbody>tr>td:nth-child(7):not([colspan])::before{content:"Under review"}
+.p2-table tbody>tr>td:nth-child(8):not([colspan])::before{content:"Edit"}
 .ef-table tbody>tr>td:nth-child(1):not([colspan])::before{content:"Status"}
 .ef-table tbody>tr>td:nth-child(2):not([colspan])::before{content:"Campaign / Client"}
 .ef-table tbody>tr>td:nth-child(3):not([colspan])::before{content:"SAP / Mission"}
@@ -1267,6 +1289,21 @@ body{padding-left:var(--rail);height:100dvh}
           </div>
           <div class="fg entry-span-2"><label>Comments</label><textarea class="fi" id="f-comments" placeholder="Add comments…"></textarea></div>
 
+          <h2 class="entry-report-heading">Reporting &amp; Power BI</h2>
+          <div class="fg">
+            <label for="f-report-status">Reporting status</label>
+            <select class="fi" id="f-report-status" onchange="syncReportingFields()">
+              <option value="pending">Pending</option><option value="not-sent">Not sent</option>
+              <option value="sent">Report sent</option><option value="cancelled">Cancelled</option>
+            </select>
+            <small id="f-delivery-note" hidden></small>
+          </div>
+          <div class="fg"><label for="f-review-date">Under review date</label><input class="fi" type="date" id="f-review-date"></div>
+          <div class="fg"><label for="f-status-comment">Status comment</label><textarea class="fi" id="f-status-comment" rows="2"></textarea></div>
+          <div class="fg entry-report-reason" id="f-reason-wrap" hidden><label for="f-not-sent-reason">Not sent reason</label><input class="fi" id="f-not-sent-reason" type="text"></div>
+          <div class="fg"><label for="f-bi-name">Power BI report name</label><input class="fi" type="text" id="f-bi-name"></div>
+          <div class="fg entry-span-2"><label for="f-bi-url">Power BI report URL</label><input class="fi" type="url" id="f-bi-url" placeholder="https://app.powerbi.com/…"></div>
+
         </div>
       </div>
       <button id="deleteBtn" onclick="confirmDelete()" title="Delete this record" type="button" class="edit-delete">
@@ -1328,19 +1365,12 @@ body{padding-left:var(--rail);height:100dvh}
       <table class="p2-table">
         <thead>
           <tr>
-            <th style="width:265px;min-width:230px">Record</th>
-            <th style="width:135px;min-width:115px">Sector / Store</th>
-            <th style="width:120px;min-width:105px">Dates</th>
-            <th style="width:240px;min-width:210px">Report Type / Comments</th>
-            <th class="p2-status-action" style="width:62px;min-width:58px">Cancelled</th>
-            <th class="p2-status-action" style="width:62px;min-width:58px">Not Sent</th>
-            <th class="p2-status-action" style="width:62px;min-width:58px">Report Sent</th>
-            <th class="p2-status-action p2-status-end" style="width:76px;min-width:72px">Under Review</th>
-            <th style="width:130px;min-width:110px">Status Comments</th>
-            <th style="width:260px;min-width:245px">Power BI</th>
+            <th>Campaign / Client</th><th>SAP / Mission</th><th>Start / End dates</th>
+            <th>Sector / Store</th><th>Report type / Power BI</th><th>Comments</th>
+            <th>Under review</th><th>Edit</th>
           </tr>
         </thead>
-        <tbody id="p2body"><tr><td colspan="10" class="p2-empty">Loading…</td></tr></tbody>
+        <tbody id="p2body"><tr><td colspan="8" class="p2-empty">Loading…</td></tr></tbody>
       </table>
     </div>
     <!-- p2FutureSection will be appended here by renderP2Future -->
@@ -2171,6 +2201,7 @@ let missionSuggestionTimer=null;
 let missionSuggestionRequest=0;
 let p2All=[],p2Filt=[],p2FutureRows=[];
 let curRec=null, isNew=false;
+let openedFromStatus=false, entryBaseline=null;
 let p2Filter='active', p2Search={brand:'',store:''}, p2SortDir='desc';
 let currentTab=0;
 let currentWorkflowTool=11;
@@ -2391,7 +2422,7 @@ document.addEventListener('keydown',event=>{
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
 });
 matchMedia('(max-width:1000px)').addEventListener('change',()=>{if(document.body.classList.contains('nav-open'))setRail(false);setMobileFilters(false);});
-function switchTab(n){
+function switchTab(n,keepScope=false){
   if(document.body.classList.contains('nav-open'))setRail(false);
   if(n!==currentTab){setMobileFilters(false);document.body.classList.remove('record-detail-open');}
   const pageButton=document.getElementById('tab'+n+'btn')||document.getElementById('tab10btn');
@@ -2401,7 +2432,10 @@ function switchTab(n){
   });
   document.getElementById('mobileFilters').hidden=n===6;
   const pageChanged=n!==currentTab;
-  if(pageChanged)resetFiltersForPage(currentTab);
+  if(pageChanged&&!keepScope){
+    resetFiltersForPage(currentTab);
+    openedFromStatus=false;
+  }
   currentTab=n;
   if([6,7,11].includes(n))currentWorkflowTool=n;
   [0,1,2,3,4,6,7,8,9,11].forEach(i=>{
@@ -2667,15 +2701,21 @@ const shortSectors=(r)=>resolveIds(recordSectorIds(r),allSectors,'Name').filter(
 const shortReportTypes=(r)=>resolveIds(r.report_type_ids,allRT,'type').filter(Boolean);
 
 // ── Form: Load / New / Clear ───────────────────────────────────────────────
-async function loadRec(id){
+async function loadRec(id,fromStatus=false){
   try{
     const rows=await sbGet('InsightsTracking?id=eq.'+id+'&limit=1');
     if(!rows.length)return;
+    if(fromStatus){
+      if(currentTab!==2)return;
+      switchTab(1,true);
+    }
+    openedFromStatus=fromStatus;
     curRec=rows[0]; isNew=false;
     fillForm(curRec); showEdit(); renderList();
   }catch(e){toast('Error loading','error');}
 }
 function newRecord(){
+  openedFromStatus=false;
   curRec=null; isNew=true; clearForm();
   document.getElementById('formTitle').textContent='New Record';
   setBadge('NEW','new');
@@ -2859,7 +2899,76 @@ function updateMissionRequirement(){
   if(standby)standby.style.display=missing?'inline-flex':'none';
   return required;
 }
+function reportDisposition(record){
+  if(record?.cancelled_date)return 'cancelled';
+  if(record&&p2IsSent(record))return 'sent';
+  if(record?.not_sent_date)return 'not-sent';
+  return 'pending';
+}
+function syncReportingFields(){
+  const status=document.getElementById('f-report-status').value;
+  document.getElementById('f-reason-wrap').hidden=status!=='not-sent';
+  const note=document.getElementById('f-delivery-note');
+  const date=curRec?.email_sent_date;
+  note.hidden=!date;
+  note.textContent=date?(status==='pending'||status==='not-sent'
+    ?'Saving this correction will clear the recorded email send date ('+fd(date)+').'
+    :'Email sent '+fd(date)):'';
+}
+function fillReportingFields(record={}){
+  document.getElementById('f-report-status').value=reportDisposition(record);
+  document.getElementById('f-review-date').value=String(record.under_review_date||'').slice(0,10);
+  document.getElementById('f-status-comment').value=record.comments_status||'';
+  document.getElementById('f-not-sent-reason').value=record.not_sent_reason||'';
+  document.getElementById('f-bi-name').value=record.powerbi_title||'';
+  document.getElementById('f-bi-url').value=record.powerbi_url||'';
+  syncReportingFields();
+}
+function reportingChanges(record={}){
+  const status=document.getElementById('f-report-status').value;
+  const oldStatus=reportDisposition(record);
+  const patch={};
+  const reason=document.getElementById('f-not-sent-reason').value.trim();
+  const url=document.getElementById('f-bi-url').value.trim();
+  if(url&&url!==String(record.powerbi_url||'').trim()&&!safeHttpUrl(url)){
+    document.getElementById('f-bi-url').focus();
+    throw new Error('Enter a full http or https URL for the Power BI report.');
+  }
+  if(status==='not-sent'&&!reason&&(status!==oldStatus||record.not_sent_reason)){
+    document.getElementById('f-not-sent-reason').focus();
+    throw new Error('Enter the reason the report was not sent.');
+  }
+  if(status!==oldStatus){
+    // Cancellation suspends the campaign without erasing its reporting history.
+    if(status==='cancelled')patch.cancelled_date=todayISO;
+    else{
+      if(record.cancelled_date)patch.cancelled_date=null;
+      if(status==='sent'&&!p2IsSent(record))patch.first_report_date=todayISO;
+      if(status!=='sent'){
+        if(record.first_report_date)patch.first_report_date=null;
+        if(record.email_sent_date)patch.email_sent_date=null;
+      }
+      if(status==='not-sent'&&!record.not_sent_date)patch.not_sent_date=todayISO;
+      if(status!=='not-sent'&&record.not_sent_date){
+        patch.not_sent_date=null;
+        patch.not_sent_reason=null;
+      }
+    }
+  }
+  if(status==='not-sent'&&reason!==String(record.not_sent_reason||'').trim())patch.not_sent_reason=reason||null;
+  const reviewDate=document.getElementById('f-review-date').value;
+  if(reviewDate!==String(record.under_review_date||'').slice(0,10))patch.under_review_date=reviewDate||null;
+  for(const [field,value] of Object.entries({
+    powerbi_url:url,powerbi_title:document.getElementById('f-bi-name').value,
+    comments_status:document.getElementById('f-status-comment').value
+  })){
+    if(value.trim()!==String(record[field]||'').replace(/\r\n/g,'\n').trim())patch[field]=value.trim()||null;
+  }
+  return patch;
+}
 function clearForm(){
+  entryBaseline=null;
+  fillReportingFields();
   ['f-title','f-sapcode','f-missionid','f-comments'].forEach(id=>document.getElementById(id).value='');
   formMissionIds=[];
   renderMissionIds();
@@ -2870,6 +2979,7 @@ function clearForm(){
   clearMissionSuggestions();
 }
 function fillForm(r){
+  fillReportingFields(r);
   document.getElementById('f-title').value    =r.Title   ||'';
   document.getElementById('f-sapcode').value  =r.sapcode ||'';
   document.getElementById('f-missionid').value='';
@@ -2909,6 +3019,7 @@ function fillForm(r){
   ms.accountmanager.selected=managerOpt?[managerOpt]:[];
   renderTags('accountmanager');
   updateMissionRequirement();
+  entryBaseline=entryRecordFields();
   scheduleMissionSuggestions();
 }
 function setBadge(txt,cls){const b=document.getElementById('statusBadge');b.textContent=txt;b.className='badge '+cls;}
@@ -3609,7 +3720,11 @@ function cancelEdit(){
   document.getElementById('emptyState').style.display='';
   document.getElementById('formWrap').style.display='none';
   document.getElementById('viewWrap').style.display='none';
-  renderEFLanding();
+  if(openedFromStatus){
+    openedFromStatus=false;
+    applyP2Filter();
+    switchTab(2,true);
+  }else renderEFLanding();
 }
 
 async function sbDelete(table,id){await ensureFreshSession();const r=await fetch(`${SB}/rest/v1/${table}?id=eq.${id}`,{method:'DELETE',headers:supabaseHeaders()});if(!r.ok)throw new Error(await r.text());}
@@ -3631,11 +3746,7 @@ async function confirmDelete(){
     filtRec=filtRec.filter(r=>r.id!==id);
     p2All=p2All.filter(r=>r.id!==id);
     p3All=p3All.filter(r=>r.id!==id);
-    curRec=null; isNew=false;
-    document.getElementById('emptyState').style.display='';
-    document.getElementById('formWrap').style.display='none';
-    document.getElementById('viewWrap').style.display='none';
-    renderEFLanding();
+    cancelEdit();
     renderList();
     toast('Record deleted.','success');
   }catch(e){toast('Delete failed: '+e.message,'error');}
@@ -3646,22 +3757,9 @@ async function refreshAll(){
   toast('Refreshing data…','');
   await init();
 }
-async function saveRecord(asStandby=false){
+function entryRecordFields(asStandby=false){
   const toInt = v => { const n = parseInt(v); return isNaN(n) ? null : n; };
   const toIntArr = arr => arr.length ? arr.map(o => toInt(o.id)).filter(n => n !== null) : null;
-  const missionInput=document.getElementById('f-missionid');
-  if(missionInput?.value&&!asStandby&&!addMissionIdFromInput())return;
-  if(asStandby&&missionInput)missionInput.value='';
-  const missionRequired=updateMissionRequirement();
-  if(missionRequired&&!formMissionIds.length&&!asStandby){
-    missionInput.focus();
-    toast('Add at least one Mission ID, or use Save as standby.','error');
-    return;
-  }
-  if(formMissionIds.length>1&&!missionIdsColumnReady){
-    toast('Run the updated Supabase setup SQL before saving several Mission IDs.','error');
-    return;
-  }
   const savedMissionIds=asStandby?[]:[...formMissionIds];
   const missionId=savedMissionIds[0]??null;
   const cOpt=ms.client.selected[0]||null;
@@ -3688,6 +3786,30 @@ async function saveRecord(asStandby=false){
     reportingtype:   ms.reporttype.selected.map(o=>o.label).join(', ')||null,
   };
   if(missionIdsColumnReady)payload.mission_ids=savedMissionIds;
+  return payload;
+}
+async function saveRecord(asStandby=false){
+  const missionInput=document.getElementById('f-missionid');
+  if(missionInput.value&&!asStandby&&!addMissionIdFromInput())return;
+  if(asStandby)missionInput.value='';
+  const payload=entryRecordFields(asStandby);
+  if(!isNew&&entryBaseline){
+    // Preserve legacy values that the current reference lists cannot resolve.
+    for(const key of Object.keys(payload)){
+      if(JSON.stringify(payload[key])===JSON.stringify(entryBaseline[key]))delete payload[key];
+    }
+  }
+  if((isNew||Object.keys(payload).length)&&updateMissionRequirement()&&!formMissionIds.length&&!asStandby){
+    missionInput.focus();
+    toast('Add at least one Mission ID, or use Save as standby.','error');
+    return;
+  }
+  if(formMissionIds.length>1&&!missionIdsColumnReady){
+    toast('Run the updated Supabase setup SQL before saving several Mission IDs.','error');
+    return;
+  }
+  try{Object.assign(payload,reportingChanges(curRec||{}));}
+  catch(error){toast(error.message,'error');return;}
   try{
     showLoad(true);
     if(isNew){
@@ -3698,8 +3820,13 @@ async function saveRecord(asStandby=false){
       await sbPost('InsightsTracking',payload);
       toast(asStandby?'Record saved as standby.':'Record created!','success');
     }else{
-      await sbPatch('InsightsTracking',curRec.id,payload);
+      if(Object.keys(payload).length)await sbPatch('InsightsTracking',curRec.id,payload);
+      updateWorkflowRecordLocal(curRec.id,payload);
       toast(asStandby?'Record saved as standby.':'Record updated!','success');
+    }
+    if(openedFromStatus){
+      cancelEdit();
+      return;
     }
     const savedId = isNew ? payload.id : parseInt(curRec.id);
     const fresh=await loadTrackingRecords();
@@ -4152,11 +4279,12 @@ function renderP2Stats(all){
   set('cnt-conversion',`Sent ${active.sent} / Active campaigns ${active.total} (${active.rate}%)`);
 }
 
+let p2ShowSent=false;
 function renderP2(){
   const tbody=document.getElementById('p2body');
   const cnt=document.getElementById('p2ActiveCount');
   if(cnt) cnt.textContent=`(${p2Filt.length})`;
-  if(!p2Filt.length){tbody.innerHTML='<tr><td colspan="10" class="p2-empty">No records match.</td></tr>';return;}
+  if(!p2Filt.length){tbody.innerHTML='<tr><td colspan="8" class="p2-empty">No records match.</td></tr>';return;}
   // In the active group, show pending work before sent reports.
   const activeStatusRank=r=>{
     if(p2IsSent(r)) return 2;   // sent — last
@@ -4173,8 +4301,15 @@ function renderP2(){
   const complete  = p2Filt.filter(r=>!isFuture(r)&&!p2IsActive(r)&&p2IsSent(r)&&!r.cancelled_date);
   const cancelled = p2Filt.filter(r=>!!r.cancelled_date);
   let h='';
-  const sec=(rows,label,cls='')=>{if(!rows.length)return;h+=`<tr class="sec-row ${cls}"><td colspan="10">${label} (${rows.length})</td></tr>`;h+=rows.map(p2Row).join('');};
-  sec(active,`Active now — today is ${fdToday()}`,'act');
+  const sec=(rows,label,cls='')=>{if(!rows.length)return;h+=`<tr class="sec-row ${cls}"><td colspan="8">${label} (${rows.length})</td></tr>`;h+=rows.map(p2Row).join('');};
+  if(p2Filter==='active'){
+    sec(active.filter(r=>!p2IsSent(r)),`Awaiting first send · ${fdToday()}`,'act');
+    const sent=active.filter(p2IsSent);
+    if(sent.length){
+      h+=`<tr class="sec-row"><td colspan="8"><button type="button" class="p2-expand" aria-expanded="${p2ShowSent}" onclick="p2ShowSent=!p2ShowSent;renderP2();document.querySelector('.p2-expand')?.focus()">${p2ShowSent?'▾':'▸'} Report sent (${sent.length})</button></td></tr>`;
+      if(p2ShowSent)h+=sent.map(p2Row).join('');
+    }
+  }else sec(active,`Active now — today is ${fdToday()}`,'act');
   sec(otherActive,'Other active report types');
   sec(future,'Coming soon');
   sec(noStatus,'No status yet');
@@ -4191,7 +4326,6 @@ function renderP2Future(){
   if(existing)existing.remove();
   const cnt=document.getElementById('p2FutureCount');
   if(cnt)cnt.textContent=p2FutureRows.length;
-  if(!p2FutureRows.length)return;
 
   const wrap=document.getElementById('p2ScrollContainer');
   if(!wrap)return;
@@ -4201,12 +4335,9 @@ function renderP2Future(){
   div.innerHTML=`
     <div style="height:6px;background:var(--g50);"></div>
     <table class="p2-table">
-      <thead><tr class="sec-row" style="background:var(--blue-light);color:var(--blue);">
-        <td colspan="10" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:8px 12px;border-bottom:2px solid var(--blue);">
-          Coming Soon — Future Activations (${p2FutureRows.length})
-        </td>
-      </tr></thead>
-      <tbody>${p2FutureRows.map(p2Row).join('')}</tbody>
+      <caption>Coming soon (${p2FutureRows.length})</caption>
+      ${document.querySelector('#p2TableWrap thead').outerHTML}
+      <tbody>${p2FutureRows.map(p2Row).join('')||'<tr><td colspan="8" class="p2-empty">No upcoming campaigns.</td></tr>'}</tbody>
     </table>`;
   wrap.appendChild(div);
   // Apply current view state
@@ -4214,149 +4345,49 @@ function renderP2Future(){
 }
 
 function p2Row(r){
-  const client  = shortClient(r) || r.client || '(untitled)';
-  const brands  = shortBrands(r);
-  const brandLabel=brands.join(', ')||r.brand||'—';
-  const storeNames = shortStores(r);
-  const title   = r.Title || client;
-  const canRow  = r.cancelled_date?'cancelled-row':'';
-  const sentRow = p2IsSent(r)&&!r.cancelled_date?'p2-sent-row':'';
-  const pbiUrl = safeHttpUrl(r.powerbi_url);
-  const pbiLink = pbiUrl?`<a class="pbi-link" href="${esc(pbiUrl)}" target="_blank" rel="noopener noreferrer" title="Open Power BI"><svg viewBox="0 0 24 24"><path d="M3 3h7v4H3zm0 6h7v12H3zm9-6h9v18h-9z"/></svg></a>`:'';
-
-  // Alert: started but not under review, and no report sent, and not cancelled
-  const needsAlert = r.startdate && r.startdate<=todayISO
-    && !r.under_review_date && !r.first_report_date && !r.cancelled_date;
-  const warningIcon=needsAlert?'<span title="Started but no report or review yet">⚠️</span> ':'';
-
-  // Countdown to end date
-  let countdown='';
+  const id=Number(r.id);
+  const disposition=reportDisposition(r);
+  const status=disposition==='not-sent'?{label:'Not sent',cls:'not-sent'}:efRecordStatus(r,r.startdate>todayISO?'upcoming':'active');
+  const title=r.Title||shortClient(r)||'Record #'+id;
+  const clientBrand=[shortClient(r),shortBrands(r).join(', ')||r.brand].filter(Boolean).join(' · ');
+  const url=safeHttpUrl(r.powerbi_url);
+  const types=shortReportTypes(r).join(', ')||r.reportingtype||'—';
+  const report=url?`<a class="record-ref-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(r.powerbi_title||'Open report')}</a>`:esc(r.powerbi_title||'');
+  const comments=[
+    ['Campaign',r.comments],['Status',r.comments_status],['Not sent reason',r.not_sent_date&&r.not_sent_reason]
+  ].filter(([,value])=>value&&String(value).trim()).map(([label,value])=>
+    `<div class="p2-note"><strong>${label}</strong><div>${esc(value)}</div></div>`).join('');
+  let remaining='';
   if(r.enddate){
-    const ms=new Date(r.enddate)-new Date(todayISO);
-    const days=Math.round(ms/(1000*60*60*24));
-    if(days>0)       countdown=`<div style="font-size:10px;font-weight:600;color:var(--g400);margin-top:2px;">${warningIcon}${days}d left</div>`;
-    else if(days===0)countdown=`<div style="font-size:10px;font-weight:700;color:var(--orange);margin-top:2px;">${warningIcon}Last day!</div>`;
-    else             countdown=`<div style="font-size:10px;color:var(--g400);margin-top:2px;">${warningIcon}${Math.abs(days)}d ago</div>`;
+    const days=Math.round((new Date(r.enddate)-new Date(todayISO))/86400000);
+    if(Number.isFinite(days))remaining=days===0?'Last day':days>0?`${days}d left`:`${-days}d ago`;
   }
-  if(!r.enddate&&needsAlert)countdown=`<div style="font-size:10px;margin-top:2px;">${warningIcon.trim()}</div>`;
-
-  const datesCell=`<div style="font-size:11px;color:var(--green);font-weight:600;">${r.startdate?fd(r.startdate):'—'}</div>
-    <div style="font-size:11px;color:var(--red);font-weight:600;">${r.enddate?fd(r.enddate):'—'}</div>
-    ${countdown}`;
-
-  return `<tr class="${canRow} ${sentRow}" style="cursor:pointer;" title="Double-click to edit this record"
-    ondblclick="switchTab(1);loadRec(${r.id})"
-    onmouseenter="if(!this._dbl)this.style.outline='2px solid var(--blue)'"
-    onmouseleave="this.style.outline=''">
-    <td class="p2-record-cell"><div class="rec-title">${esc(title)}</div><div class="p2-record-brand">${esc(brandLabel)}</div><div class="p2-record-client">${esc(client)}</div><div class="p2-record-sap">${sapCodeLink(r.sapcode)}</div></td>
-    <td style="max-width:135px"><div style="font-size:11px;color:var(--blue);font-weight:600;margin-bottom:2px;">${esc(shortSectors(r).join(', ')||'—')}</div><div style="font-size:11px;color:var(--g600);">${esc(storeNames.join(', ')||'—')}</div></td>
-    <td class="date-cell" style="font-size:11px;min-width:105px">${datesCell}</td>
-    <td class="p2-report-cell"><div class="p2-report-types">${shortReportTypes(r).map(t=>`<span style="display:inline-block;font-size:10px;font-weight:600;padding:1px 7px;border-radius:10px;background:var(--purple-light);color:var(--purple);white-space:nowrap;margin-bottom:2px;">${esc(t)}</span>`).join('<br>')||'<span style="font-size:11px;color:var(--g400);">—</span>'}</div>${String(r.comments??'').trim()?`<div class="p2-report-comment"><div class="p2-comment-text">${esc(r.comments)}</div></div>`:''}</td>
-    <td class="p2-status-action">${sBtn(r,'cancelled_date','Cancelled','s-cancel')}</td>
-    <td class="p2-status-action">${sNotSentBtn(r)}</td>
-    <td class="p2-status-action">${sBtn(r,'first_report_date','Report Sent','s-first')}</td>
-    <td class="p2-status-action p2-status-end">${sBtn(r,'under_review_date','Under Review','s-review')}</td>
-    <td><textarea class="ie p2-status-comment" rows="4" placeholder="Status comment…" onblur="saveField(${r.id},'comments_status',this.value)">${esc(r.comments_status||'')}</textarea></td>
-    <td style="width:260px;min-width:245px"><div style="display:flex;flex-direction:column;gap:4px;">
-      ${pbiUrl?`<a class="pbi-link" href="${esc(pbiUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;font-size:10px;font-weight:600;color:var(--purple);text-decoration:none;background:var(--purple-light);border-radius:4px;width:fit-content;"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h7v4H3zm0 6h7v12H3zm9-6h9v18h-9z"/></svg>${esc(r.powerbi_title||'Open Report')}</a>`:''}
-      <input type="text" class="ie" placeholder="Report name…" value="${esc(r.powerbi_title||'')}" onblur="saveField(${r.id},'powerbi_title',this.value)" style="font-size:8px;">
-      <input type="url" class="ie" placeholder="Paste URL…" value="${esc(r.powerbi_url||'')}" onblur="saveField2(${r.id},'powerbi_url',this.value)" style="font-size:8px;" title="${esc(r.powerbi_url||'')}">
-    </div></td>
+  const reviewed=r.under_review_date;
+  const historical=reviewed&&!p2IsUnderReview(r);
+  const stage=historical?(r.validated_date&&!p2IsSent(r)&&!r.cancelled_date?'Ready to send':'Reviewed'):reviewed?'Under review':'Set review';
+  return `<tr class="p2-item p2-tone-${status.cls}" ondblclick="if(!event.target.closest('a,button'))loadRec(${id},true)">
+    <td><div class="rec-title">${esc(title)}</div><div class="p2-secondary">${esc(clientBrand)}</div><span class="p2-state">${status.label}</span></td>
+    <td>${sapCodeLink(r.sapcode)}<div class="p2-secondary">Mission ${missionLinksForRecord(r)}</div></td>
+    <td>${esc(fd(r.startdate)||'—')}<div>to ${esc(fd(r.enddate)||'—')}</div><small class="p2-secondary">${remaining}</small></td>
+    <td>${esc(shortSectors(r).join(', ')||'—')}<div class="p2-secondary">${esc(shortStores(r).join(', ')||'—')}</div></td>
+    <td>${esc(types)}<div>${report}</div></td>
+    <td>${comments||'—'}</td>
+    <td><button type="button" class="sbtn ${historical?'review-history':reviewed?'s-review':''}" onclick="toggleReviewDate(${id},${!!reviewed})" title="${reviewed?'Clear review date':'Set review date to today'}"><span class="sbtn-lbl">${stage}</span>${reviewed?`<span class="sbtn-date">${esc(fd(reviewed))}</span>`:''}</button></td>
+    <td><button class="p2-edit" type="button" onclick="loadRec(${id},true)" aria-label="Edit ${esc(title)}" title="Edit record"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg></button></td>
   </tr>`;
 }
 
-function sBtn(r,col,label,doneClass){
-  const v=r[col],cls=v?doneClass:'',ds=v?fd(v):'Click to set';
-  const hint=v?`${label}: ${fd(v)}. Click to clear.`:`${label}: click to set.`;
-  if(col==='cancelled_date'){
-    const action=v?'Restore':'Cancel';
-    const description=v?'Restore cancelled campaign':'Cancel campaign';
-    return `<button type="button" class="sbtn cancel-action ${cls}" title="${description}" aria-label="${description}: ${esc(r.Title||r.id)}" onclick="toggleStatus(${r.id},'cancelled_date',${!!v})">${action}</button>`;
-  }
-  if(col==='under_review_date'&&v&&!p2IsUnderReview(r)){
-    const stage=efRecordStatus(r).label;
-    return `<button type="button" class="sbtn review-history" title="${esc(hint)}" aria-label="${esc(stage+'. '+hint)}" onclick="toggleStatus(${r.id},'under_review_date',true)"><span class="sbtn-lbl">${esc(stage)}</span><span class="sbtn-date">Reviewed ${esc(fd(v))}</span></button>`;
-  }
-  if(col!=='under_review_date')return `<button type="button" class="sbtn s-check ${cls}" title="${esc(hint)}" aria-label="${esc(hint)}" aria-pressed="${!!v}" onclick="toggleStatus(${r.id},'${col}',${v?'true':'false'})"><span aria-hidden="true">${v?'✓':''}</span></button>`;
-  return `<button type="button" class="sbtn ${cls}" title="${esc(hint)}" aria-label="${esc(hint)}" onclick="toggleStatus(${r.id},'${col}',${v?'true':'false'})"><span class="sbtn-lbl">${label}</span><span class="sbtn-date">${ds}</span></button>`;
-}
-
-function sNotSentBtn(r){
-  if(r.not_sent_date){
-    const hint=`Not Sent: ${fd(r.not_sent_date)}${r.not_sent_reason?`. Reason: ${r.not_sent_reason}`:''}. Click to clear.`;
-    return `<div class="not-sent-wrap">
-      <button type="button" class="sbtn s-check s-notsent" title="${esc(hint)}" aria-label="${esc(hint)}" aria-pressed="true" onclick="clearNotSent(${r.id})"><span aria-hidden="true">✓</span></button>
-    </div>`;
-  }
-  return `<div class="not-sent-wrap" id="nsw-${r.id}">
-    <button type="button" class="sbtn s-check" title="Not Sent: click to add a reason." aria-label="Not Sent: click to add a reason." aria-pressed="false" onclick="showNotSentForm(${r.id})"></button>
-  </div>`;
-}
-
-function showNotSentForm(id){
-  const wrap=document.getElementById('nsw-'+id);
-  if(!wrap)return;
-  wrap.innerHTML=`<div class="not-sent-form">
-    <input type="text" id="nsri-${id}" placeholder="Reason (required)…" autocomplete="off">
-    <div class="not-sent-form-btns">
-      <button class="nsf-save" onclick="saveNotSent(${id})">Save</button>
-      <button class="nsf-cancel" onclick="renderP2()">×</button>
-    </div>
-  </div>`;
-  document.getElementById('nsri-'+id)?.focus();
-}
-
-async function saveNotSent(id){
-  const reason=(document.getElementById('nsri-'+id)?.value||'').trim();
-  if(!reason){toast('Please enter a reason','error');return;}
-  if(!window.confirm('Mark this record as Not Sent and save the reason?'))return;
+async function toggleReviewDate(id,has){
+  if(!window.confirm(has?'Clear the Under Review date for this record?':'Set the Under Review date to today?'))return;
   try{
     showLoad(true);
-    const today=new Date().toISOString().split('T')[0];
-    await sbPatch('InsightsTracking',id,{not_sent_date:today,not_sent_reason:reason});
-    [p2All,p2Filt].forEach(arr=>arr.forEach(r=>{if(r.id===id){r.not_sent_date=today;r.not_sent_reason=reason;}}));
+    const patch={under_review_date:has?null:todayISO};
+    await sbPatch('InsightsTracking',id,patch);
+    updateWorkflowRecordLocal(id,patch);
     applyP2Filter();
-    toast('Marked as not sent','success');
+    toast(has?'Review date cleared':'Under review','success');
   }catch(e){toast('Failed: '+e.message,'error');}
   finally{showLoad(false);}
-}
-
-async function clearNotSent(id){
-  if(!window.confirm('Clear the Not Sent date and reason for this record?'))return;
-  try{
-    showLoad(true);
-    await sbPatch('InsightsTracking',id,{not_sent_date:null,not_sent_reason:null});
-    [p2All,p2Filt].forEach(arr=>arr.forEach(r=>{if(r.id===id){r.not_sent_date=null;r.not_sent_reason=null;}}));
-    applyP2Filter();
-    toast('Not Sent cleared','success');
-  }catch(e){toast('Failed: '+e.message,'error');}
-  finally{showLoad(false);}
-}
-
-async function toggleStatus(id,col,has){
-  const label={first_report_date:'Report Sent',under_review_date:'Under Review',cancelled_date:'Cancelled'}[col]||'status';
-  const prompt=col==='cancelled_date'
-    ?(has?'Restore this cancelled campaign?':'Cancel this campaign and remove it from active reporting?')
-    :(has?`Clear the ${label} date for this record?`:`Set ${label} to today for this record?`);
-  if(!window.confirm(prompt))return;
-  try{
-    showLoad(true);
-    const val=has?null:new Date().toISOString().split('T')[0];
-    await sbPatch('InsightsTracking',id,{[col]:val});
-    updateWorkflowRecordLocal(id,{[col]:val});
-    applyP2Filter();
-    toast(has?'Status cleared':'Set to today!','success');
-  }catch(e){toast('Failed: '+e.message,'error');}
-  finally{showLoad(false);}
-}
-
-async function saveField2(id,col,val){
-  try{
-    const v=val.trim()||null;
-    await sbPatch('InsightsTracking',id,{[col]:v});
-    [p2All,p2Filt].forEach(arr=>arr.forEach(r=>{if(r.id===id)r[col]=v;}));
-    renderP2();
-  }catch(e){toast('Save failed','error');}
 }
 
 async function saveField(id,col,val){
