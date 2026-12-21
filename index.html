@@ -238,10 +238,6 @@ textarea.fi{height:72px;padding:8px 10px;resize:vertical;line-height:1.5;}
 #efLanding{max-width:1500px;margin:0 auto;}
 .ef-landing-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:14px;}
 .ef-landing-actions{display:flex;align-items:flex-end;gap:9px;flex-wrap:wrap;justify-content:flex-end;}
-.ef-filter-field{display:flex;flex-direction:column;gap:4px;min-width:155px;}
-.ef-filter-field label{font-size:9px;font-weight:750;text-transform:uppercase;letter-spacing:.055em;color:var(--g500);}
-.ef-filter-select{height:38px;padding:0 30px 0 10px;border:1px solid var(--g300);border-radius:7px;background:#fff;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--g700);outline:none;cursor:pointer;}
-.ef-filter-select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(16,96,232,.1);}
 .ef-landing-title{font-size:18px;font-weight:800;color:var(--g900);}
 .ef-landing-sub{font-size:11.5px;color:var(--g500);margin-top:4px;}
 .ef-new-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 16px;background:var(--blue);color:#fff;border:0;border-radius:7px;font-family:inherit;font-size:12px;font-weight:750;cursor:pointer;box-shadow:0 2px 7px rgba(16,96,232,.22);white-space:nowrap;}
@@ -838,6 +834,14 @@ window._authReady=restoreSupabaseSession();
 .dash-link{border:0;background:transparent;font:inherit;font-weight:600;color:var(--blue);padding:8px 0}
 @media(max-width:1350px){#dashPanel .dash-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){#dashPanel .dash-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-volume svg text{font-size:12px}}
+#efStats .ef-metric{font:inherit;text-align:left;cursor:pointer;min-width:0}
+#efStats .ef-metric:hover{border-color:var(--blue)}
+#efStats .ef-metric[aria-pressed=true]{background:var(--blue-light);border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+#efStats .ef-metric:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#efStats .ef-metric-label,#efStats .ef-metric-value{display:block}
+#efResults summary{list-style:none}#efResults summary::-webkit-details-marker{display:none}
+#efResults summary::after{content:"▼";margin-left:auto;color:var(--g500);font-size:10px}
+#efResults details[open]>summary::after{content:"▲"}
 /* Shared application shell */
 :root{--blue:#2C519B;--blue-dark:#203e7b;--blue-light:#eaf0fb;--purple:#365994;--purple-light:#edf2fa;--g50:#f5f7fb;--g100:#f0f3f8;--g200:#dfe5ef;--g300:#cdd6e3;--g400:#65748a;--g500:#5a687c;--g900:#19263d;--r:9px;--rail:210px;--surface-shadow:0 3px 14px rgba(31,54,91,.055)}
 body{padding-left:var(--rail);height:100dvh}
@@ -1102,37 +1106,27 @@ body{padding-left:var(--rail);height:100dvh}
             <div class="ef-landing-sub">Open an active or upcoming campaign, or create a new reporting record.</div>
           </div>
           <div class="ef-landing-actions">
-            <div class="ef-filter-field">
-              <label for="ef-status-filter">Status</label>
-              <select id="ef-status-filter" class="ef-filter-select" onchange="renderEFLanding()">
-                <option value="all">All statuses</option>
-                <option value="active">In progress</option>
-                <option value="planned">Planned</option>
-                <option value="review">Under review</option>
-                <option value="ready">Ready to send</option>
-                <option value="sent">Report sent</option>
-                <option value="provisional">Provisional</option>
-                <option value="cancelled">Cancelled</option>
-                <option value="ended">Ended</option>
-              </select>
-            </div>
             <button class="ef-new-btn" onclick="newRecord()">
               <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
               New Report Entry
             </button>
           </div>
         </div>
-        <div id="efStats" class="ef-metrics"></div>
-        <section class="ef-section">
-          <div class="ef-section-head" onclick="toggleSection('efActiveTable','efActiveCaret')">
-            <strong>Active now</strong>
-            <span class="ef-section-count" id="efActiveCount">0 records</span>
-            <span class="ef-section-caret" id="efActiveCaret">▲</span>
-          </div>
-          <div id="efActiveTable"></div>
-        </section>
-        <div id="efActiveCards"></div>
-        <div id="efPastRecords"></div>
+        <div id="efStats" class="ef-metrics" role="group" aria-label="Filter records by card">
+          <button type="button" class="ef-metric active" data-ef-scope="active" aria-controls="efResults" aria-pressed="false" onclick="toggleEFMetric('active')">
+            <span class="ef-metric-icon" aria-hidden="true">●</span><span><span class="ef-metric-value">0</span><span class="ef-metric-label">Active now</span></span>
+          </button>
+          <button type="button" class="ef-metric upcoming" data-ef-scope="upcoming" aria-controls="efResults" aria-pressed="false" onclick="toggleEFMetric('upcoming')">
+            <span class="ef-metric-icon" aria-hidden="true">↗</span><span><span class="ef-metric-value">0</span><span class="ef-metric-label">Coming soon</span></span>
+          </button>
+          <button type="button" class="ef-metric provisional" data-ef-scope="provisional" aria-controls="efResults" aria-pressed="false" onclick="toggleEFMetric('provisional')">
+            <span class="ef-metric-icon" aria-hidden="true">!</span><span><span class="ef-metric-value">0</span><span class="ef-metric-label">Provisional · Mission ID missing</span></span>
+          </button>
+          <button type="button" class="ef-metric sent" data-ef-scope="sent" aria-controls="efResults" aria-pressed="false" onclick="toggleEFMetric('sent')">
+            <span class="ef-metric-icon" aria-hidden="true">✓</span><span><span class="ef-metric-value">0</span><span class="ef-metric-label">Reports sent · Active</span></span>
+          </button>
+        </div>
+        <div id="efResults"></div>
       </div>
     </div>
 
@@ -2229,6 +2223,7 @@ function renderContactRetailerSummary(){
 
 // ── Navigation ─────────────────────────────────────────────────────────────
 function resetFiltersForPage(page){
+  if(page===1)efMetricScope='all';
   if(page<=2){
     GF_KEYS.forEach(key=>{
       gF[key]='';
@@ -3447,8 +3442,10 @@ function efRecordStatus(record,scope='active'){
   if(scope==='past')return{label:'Ended',cls:'ended'};
   return{label:'In progress',cls:'active'};
 }
-function efMatchesStatus(record,scope,statusFilter){
-  return statusFilter==='all'||efRecordStatus(record,scope).cls===statusFilter;
+let efMetricScope='all';
+function toggleEFMetric(scope){
+  efMetricScope=efMetricScope===scope?'all':scope;
+  renderEFLanding();
 }
 function buildEFRecordTable(records,scope='active'){
   if(!records.length)return`<div class="ef-empty">${scope==='upcoming'?'No upcoming campaigns.':'No active campaigns today.'}</div>`;
@@ -3486,45 +3483,34 @@ function renderEFLanding(){
   const panel=document.getElementById('emptyState');
   if(!panel||panel.style.display==='none')return;
   const source=filtRec||[];
-  const statusFilter=document.getElementById('ef-status-filter')?.value||'all';
-  const active=source
-    .filter(p2IsCurrentReport)
-    .filter(record=>efMatchesStatus(record,'active',statusFilter))
-    .sort((a,b)=>Number(!!a.first_report_date)-Number(!!b.first_report_date)||String(a.enddate||'').localeCompare(String(b.enddate||'')));
-  const upcoming=source
-    .filter(record=>!record.cancelled_date&&record.startdate&&record.startdate>todayISO)
-    .filter(record=>efAllowedReportTypes(record).length)
-    .filter(record=>efMatchesStatus(record,'upcoming',statusFilter))
+  const active=source.filter(p2IsCurrentReport)
+    .sort((a,b)=>Number(p2IsSent(a))-Number(p2IsSent(b))||String(a.enddate||'').localeCompare(String(b.enddate||'')));
+  const upcoming=source.filter(record=>!record.cancelled_date&&record.startdate>todayISO&&isOperationalReportRecord(record))
     .sort((a,b)=>String(a.startdate).localeCompare(String(b.startdate)));
-  const showingCancelled=statusFilter==='cancelled';
-  const past=source
-    .filter(record=>showingCancelled?!!record.cancelled_date:record.enddate&&record.enddate<todayISO)
-    .filter(record=>efMatchesStatus(record,'past',statusFilter))
-    .sort((a,b)=>String(b.enddate||'').localeCompare(String(a.enddate||'')));
-  const provisional=[...active,...upcoming].filter(record=>!missionIdsForRecord(record).length);
-  const sent=active.filter(record=>!!record.first_report_date&&!record.cancelled_date);
-  const stats=document.getElementById('efStats');
-  if(stats)stats.innerHTML=`
-    <div class="ef-metric active"><div class="ef-metric-icon">●</div><div><div class="ef-metric-value">${active.length}</div><div class="ef-metric-label">Active now</div></div></div>
-    <div class="ef-metric upcoming"><div class="ef-metric-icon">↗</div><div><div class="ef-metric-value">${upcoming.length}</div><div class="ef-metric-label">Coming soon</div></div></div>
-    <div class="ef-metric provisional"><div class="ef-metric-icon">!</div><div><div class="ef-metric-value">${provisional.length}</div><div class="ef-metric-label">Provisional · Mission ID missing</div></div></div>
-    <div class="ef-metric sent"><div class="ef-metric-icon">✓</div><div><div class="ef-metric-value">${sent.length}</div><div class="ef-metric-label">Reports sent · Active</div></div></div>`;
-  const activeCount=document.getElementById('efActiveCount');
-  if(activeCount)activeCount.textContent=`${active.length} record${active.length===1?'':'s'}`;
-  const activeRoot=document.getElementById('efActiveTable');
-  if(activeRoot)activeRoot.innerHTML=buildEFRecordTable(active,'active');
-  const upcomingRoot=document.getElementById('efActiveCards');
-  if(upcomingRoot)upcomingRoot.innerHTML=`<section class="ef-section">
-    <div class="ef-section-head" onclick="toggleSection('efUpcomingTable','efUpcomingCaret')">
-      <strong>Coming soon</strong><span class="ef-section-count">${upcoming.length} record${upcoming.length===1?'':'s'}</span><span class="ef-section-caret" id="efUpcomingCaret">▲</span>
-    </div><div id="efUpcomingTable">${buildEFRecordTable(upcoming,'upcoming')}</div>
-  </section>`;
-  const pastRoot=document.getElementById('efPastRecords');
-  if(pastRoot)pastRoot.innerHTML=`<section class="ef-section" style="margin-top:24px;">
-    <div class="ef-section-head" onclick="toggleSection('efPastTable','efPastCaret')">
-      <strong>${showingCancelled?'Cancelled records':'Past records'}</strong><span class="ef-section-count">${past.length} record${past.length===1?'':'s'}</span><span class="ef-section-caret" id="efPastCaret">▲</span>
-    </div><div id="efPastTable">${past.length?buildEFRecordTable(past,'past'):'<div class="ef-empty">No records match this status.</div>'}</div>
-  </section>`;
+  const groups={
+    active:{label:'Active now',rows:active},
+    upcoming:{label:'Coming soon',rows:upcoming},
+    provisional:{label:'Provisional · Mission ID missing',rows:[...active,...upcoming].filter(record=>!missionIdsForRecord(record).length)},
+    sent:{label:'Reports sent · Active',rows:active.filter(p2IsSent)}
+  };
+  for(const button of document.querySelectorAll('#efStats [data-ef-scope]')){
+    const key=button.dataset.efScope;
+    button.setAttribute('aria-pressed',String(efMetricScope===key));
+    button.querySelector('.ef-metric-value').textContent=groups[key].rows.length;
+  }
+
+  const sections=efMetricScope==='all'?['active','upcoming','past']:[efMetricScope];
+  if(efMetricScope==='all'){
+    groups.past={label:'Past records',rows:source.filter(record=>record.enddate&&record.enddate<todayISO)
+      .sort((a,b)=>String(b.enddate).localeCompare(String(a.enddate)))};
+  }
+  document.getElementById('efResults').innerHTML=sections.map(key=>{
+    const {label,rows}=groups[key];
+    const count=rows.length;
+    return `<details open class="ef-section"><summary class="ef-section-head"><strong>${label}</strong>
+      <span class="ef-section-count">${count} record${count===1?'':'s'}</span></summary>
+      ${count?buildEFRecordTable(rows,key):'<div class="ef-empty">No matching records.</div>'}</details>`;
+  }).join('');
 }
 function showEdit(){
   document.getElementById('emptyState').style.display='none';
