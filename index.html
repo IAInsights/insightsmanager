@@ -6798,7 +6798,7 @@ function items_showToast(message,type='success'){
 // ═══════════════════════════════════════════════════════════
 // PAGE 9 – CLOSING CHECK
 // ═══════════════════════════════════════════════════════════
-let cc_rows=[],cc_sentRows=[],cc_initialized=false,cc_selectedId=null,cc_schemaReady=true;
+let cc_rows=[],cc_sentRows=[],cc_selectedId=null,cc_schemaReady=true;
 let cc_selectedSectors=new Set(),cc_availableSectors=[];
 const ccSelect='id,Title,client,brand,sapcode,mission_id,mission_ids,store,brand_ids,store_ids,sector_ids,client_fk,company_ids,report_type_ids,account_manager_id,startdate,enddate,powerbi_url,powerbi_title,contactName_Email,reporting_compliant,kpis_ok,global_feedback_received,final_delivered_report,first_report_date,email_sent_date,cancelled_date,not_sent_date';
 const ccStatusSelect='id,Title,client,brand,sapcode,mission_id,store,brand_ids,store_ids,sector_ids,client_fk,company_ids,report_type_ids,account_manager_id,startdate,enddate,powerbi_url,powerbi_title,contactName_Email,reporting_compliant,kpis_ok,global_feedback_received,final_delivered_report,first_report_date,email_sent_date,cancelled_date,not_sent_date';
@@ -6826,8 +6826,13 @@ const ccClientEmails=record=>[...new Set((String(record.contactName_Email||'').m
 const ccSenderInitials=()=>String(window._currentUser?.name||'').trim().replace(/[._-]+/g,' ').split(/\s+/).filter(Boolean).map(part=>part[0]).join('').toUpperCase().slice(0,3);
 const ccFlagLabel=value=>value?'Complete':'Missing';
 
-async function cc_initIfNeeded(){cc_initialized=true;await cc_load();}
+let cc_refreshEdits=null;
+function cc_rememberEdit(id,fields){
+  if(cc_refreshEdits)cc_refreshEdits.set(String(id),{...cc_refreshEdits.get(String(id)),...fields});
+}
+function cc_initIfNeeded(){return cc_load();}
 
+let cc_loadPromise=null,cc_hasRows=false,cc_calculating=false,cc_historyMessage='';
 let cc_lastFocusRefresh=0;
 function cc_refreshOnFocus(){
   if(currentTab!==9||document.hidden)return;
@@ -6838,38 +6843,66 @@ function cc_refreshOnFocus(){
 }
 document.addEventListener('visibilitychange',cc_refreshOnFocus);
 window.addEventListener('focus',cc_refreshOnFocus);
-async function cc_load(){
-  const list=document.getElementById('cc-list');
-  if(list)list.innerHTML='<div class="cc-empty">Loading pending final reports…</div>';
-  try{
-    const from=ccToday(),closingFrom=ccPlusDays(-19),to=ccPlusDays(5),historyFrom=ccPlusDays(-30);
-    // Keep unsent animations through N+19. At N+20 they leave the pending list;
-    // marking one Sent removes it earlier, without deleting the record.
-    const pendingQuery=columns=>`InsightsTracking?select=${columns}&enddate=gte.${closingFrom}&enddate=lte.${to}&final_delivered_report=is.null&order=enddate.desc`;
+
+async function cc_fetchRecords(query){
+  // Older installations may lack mission_ids or the closing checklist columns.
+  for(const columns of [ccSelect,ccStatusSelect,ccFallbackSelect]){
     try{
-      cc_rows=await sbGetAll(pendingQuery(ccSelect));
-      cc_sentRows=await sbGet(`InsightsTracking?select=${ccSelect}&final_delivered_report=gte.${historyFrom}&final_delivered_report=lte.${from}&order=final_delivered_report.desc`);
-      cc_schemaReady=true;
-    }catch(missionIdsError){
-      try{
-        // mission_ids is optional during rollout. Keep the existing closing
-        // status columns independent so updates appear in both applications.
-        cc_rows=await sbGetAll(pendingQuery(ccStatusSelect));
-        cc_sentRows=await sbGet(`InsightsTracking?select=${ccStatusSelect}&final_delivered_report=gte.${historyFrom}&final_delivered_report=lte.${from}&order=final_delivered_report.desc`);
-        cc_schemaReady=true;
-      }catch(statusColumnsError){
-        cc_rows=await sbGetAll(pendingQuery(ccFallbackSelect));
-        cc_sentRows=await sbGet(`InsightsTracking?select=${ccFallbackSelect}&final_delivered_report=gte.${historyFrom}&final_delivered_report=lte.${from}&order=final_delivered_report.desc`);
-        cc_rows.forEach(record=>{record.reporting_compliant=false;record.kpis_ok=false;record.global_feedback_received=false;});
-        cc_schemaReady=false;
+      const rows=await sbGetAll(`InsightsTracking?select=${columns}&${query}`);
+      return {rows,hasChecklist:columns!==ccFallbackSelect};
+    }catch(error){
+      if(columns===ccFallbackSelect||!/42703|PGRST204|column[^\n]*(?:does not exist|not found)|could not find[^\n]*column/i.test(error.message))throw error;
+    }
+  }
+}
+
+function cc_load(){
+  if(cc_loadPromise)return cc_loadPromise;
+  const list=document.getElementById('cc-list');
+  if(!cc_hasRows&&list)list.innerHTML='<div class="cc-empty">Loading pending final reports…</div>';
+  cc_historyMessage='Loading sent history…';
+  cc_renderHistory();
+  const pendingQuery=`enddate=gte.${ccPlusDays(-19)}&enddate=lte.${ccPlusDays(5)}&final_delivered_report=is.null&order=enddate.desc,id.asc`;
+  const historyQuery=`final_delivered_report=gte.${ccPlusDays(-30)}&final_delivered_report=lte.${ccToday()}&order=final_delivered_report.desc,id.asc`;
+  cc_refreshEdits=new Map();
+  const pending=cc_fetchRecords(pendingQuery).then(async({rows,hasChecklist})=>{
+    cc_schemaReady=hasChecklist;
+    if(!hasChecklist)rows.forEach(record=>{record.reporting_compliant=false;record.kpis_ok=false;record.global_feedback_received=false;});
+    for(const row of rows)Object.assign(row,cc_refreshEdits.get(String(row.id)));
+    cc_rows=rows.filter(record=>!isNoReportingRecord(record)&&!record.cancelled_date&&!record.final_delivered_report);
+    cc_hasRows=true;
+    cc_calculating=cc_rows.some(record=>record.startdate&&record.enddate);
+    cc_populateFilters();
+    cc_render();
+    if(cc_calculating){
+      try{await applyReportingCompliance(cc_rows,{autoConfirm:true});}
+      finally{
+        cc_calculating=false;
+        cc_render();
       }
     }
-    cc_rows=cc_rows.filter(record=>!isNoReportingRecord(record)&&!record.cancelled_date);
-    cc_sentRows=cc_sentRows.filter(record=>!isNoReportingRecord(record)&&!record.cancelled_date&&!record.not_sent_date);
-    await cc_applyAutomaticCompliance();
-    if(!cc_rows.some(record=>String(record.id)===String(cc_selectedId)))cc_selectedId=cc_rows[0]?.id??null;
-    cc_populateFilters();cc_render();
-  }catch(error){if(list)list.innerHTML=`<div class="cc-empty" style="color:var(--red)">Could not load Closing Check: ${esc(error.message)}</div>`;}
+  }).catch(error=>{
+    const message='Could not refresh Closing Check: '+error.message;
+    if(cc_hasRows)toast(message,'error');
+    else if(list)list.innerHTML=`<div class="cc-empty" style="color:var(--red)">${esc(message)}</div>`;
+  });
+
+  const history=cc_fetchRecords(historyQuery).then(({rows})=>{
+    cc_sentRows=rows.filter(record=>!isNoReportingRecord(record)&&!record.cancelled_date&&!record.not_sent_date);
+    const delivered=[...cc_refreshEdits.values()].filter(edit=>edit.final_delivered_report&&!cc_sentRows.some(row=>String(row.id)===String(edit.id)));
+    cc_sentRows.unshift(...delivered);
+    cc_historyMessage='';
+    if(cc_hasRows){
+      const before=cc_filteredRows();
+      cc_populateFilters();
+      const after=cc_filteredRows();
+      if(after.length!==before.length||after.some((row,i)=>row!==before[i]))cc_render();
+    }
+  }).catch(error=>{cc_historyMessage='Could not refresh sent history: '+error.message;})
+    .finally(()=>cc_renderHistory());
+
+  cc_loadPromise=Promise.all([pending,history]).finally(()=>{cc_loadPromise=null;cc_refreshEdits=null;});
+  return cc_loadPromise;
 }
 
 function ccSetOptions(id,values,label){
@@ -6969,6 +7002,7 @@ function cc_resetFilters(){
   cc_populateFilters();cc_closeSectorPanel();cc_render();
 }
 function cc_exportExcel(){
+  if(cc_calculating){toast('Compliance is still calculating. Please try the export again shortly.');return;}
   const rows=cc_filteredRows();
   if(!rows.length){toast('No animations match the selected filters.','error');return;}
   if(typeof XLSX==='undefined'){toast('Excel export is unavailable. Please refresh and try again.','error');return;}
@@ -7002,18 +7036,15 @@ function returnToQueue(){
   document.querySelector('.page.active tr.selected')?.scrollIntoView({block:'nearest'});
 }
 function cc_select(id){cc_selectedId=id;cc_render();openSelectedDetail();}
-async function cc_applyAutomaticCompliance(){
-  await applyReportingCompliance(cc_rows,{autoConfirm:true});
-}
 function cc_checkHtml(value,label,help,field,id){
-  return `<div class="cc-check"><button type="button" class="cc-check-box${value?' checked':''}" onclick="cc_toggle(${id},'${field}',${value?'false':'true'})">${value?'✓':''}</button><div><div class="cc-check-label">${esc(label)}</div><div class="cc-check-help">${esc(help)}</div></div><span class="cc-check-tag${value?' ok':''}">${ccFlagLabel(value)}</span></div>`;
+  return `<div class="cc-check"><button type="button" class="cc-check-box${value?' checked':''}" onclick="cc_toggle(${id},'${field}',${value?'false':'true'})" ${field==='reporting_compliant'&&cc_calculating?'disabled aria-label="Calculating reporting compliance"':''}>${value?'✓':''}</button><div><div class="cc-check-label">${esc(label)}</div><div class="cc-check-help">${esc(help)}</div></div><span class="cc-check-tag${value?' ok':''}">${ccFlagLabel(value)}</span></div>`;
 }
 function cc_render(){
   const rows=cc_filteredRows();
   const exportButton=document.getElementById('cc-export-excel');
   if(exportButton){
     const count=rows.length;
-    exportButton.disabled=count===0;
+    exportButton.disabled=count===0||cc_calculating;
     exportButton.textContent='Export Excel ('+count+')';
   }
   const list=document.getElementById('cc-list');
@@ -7025,9 +7056,9 @@ function cc_render(){
   if(!rows.some(record=>String(record.id)===String(cc_selectedId)))cc_selectedId=rows[0].id;
   list.innerHTML=`<table class="cc-table"><colgroup><col style="width:65px"><col style="width:215px"><col style="width:115px"><col style="width:95px"><col style="width:95px"><col style="width:125px"><col style="width:140px"><col style="width:85px"><col style="width:115px"></colgroup><thead><tr><th>Alert</th><th>Animation / mission</th><th>Store</th><th>Reporting Check</th><th>SAP code</th><th>Operation dates</th><th>Compliance</th><th>KPIs</th><th>Global Feedback</th></tr></thead><tbody>${rows.map(record=>{
     const selected=String(record.id)===String(cc_selectedId);
-    const pct=Number.isFinite(record.reporting_compliance_pct)?`${record.reporting_compliance_pct}% · ${record.reporting_compliance_reported}/${record.reporting_compliance_total}`:'—';
+    const pct=Number.isFinite(record.reporting_compliance_pct)?`${record.reporting_compliance_pct}% · ${record.reporting_compliance_reported}/${record.reporting_compliance_total}`:cc_calculating&&record.startdate&&record.enddate?'Calculating…':'Unavailable';
     const absent=Number(record.reporting_compliance_absent)||0,backup=Number(record.reporting_compliance_backup)||0;
-    return `<tr class="cc-row${selected?' selected':''}" onclick="cc_select(${record.id})"><td><span class="cc-alert">${ccCountdownLabel(record.enddate)}</span></td><td><div class="cc-name">${esc(record.Title||'Untitled animation')}</div><div class="cc-meta">${esc(ccRecordClient(record))}</div><div class="cc-meta">Mission ${missionLinksForRecord(record)}</div></td><td><div class="cc-store">${esc(ccRecordStores(record).join(', ')||'—')}</div></td><td><button class="cc-mission" onclick="event.stopPropagation();cc_openReporting(${record.id})">Open check →</button></td><td><span class="cc-sap">${sapCodeLink(record.sapcode)}</span></td><td><div>${fd(record.startdate)||'—'}</div><div class="cc-meta">to ${fd(record.enddate)||'—'}</div></td><td><span class="cc-status ${record.reporting_compliant?'ok':'missing'}">${pct}</span><div class="cc-meta">Absent: ${absent}${backup?` · Backup: ${backup}`:''}</div></td><td><span class="cc-status ${record.kpis_ok?'ok':'missing'}">${record.kpis_ok?'✓ OK':'✕ Missing'}</span></td><td><span class="cc-status ${record.global_feedback_received?'ok':'missing'}">${record.global_feedback_received?'✓ Received':'✕ Missing'}</span></td></tr>`;
+    return `<tr class="cc-row${selected?' selected':''}" onclick="cc_select(${record.id})"><td><span class="cc-alert">${ccCountdownLabel(record.enddate)}</span></td><td><div class="cc-name">${esc(record.Title||'Untitled animation')}</div><div class="cc-meta">${esc(ccRecordClient(record))}</div><div class="cc-meta">Mission ${missionLinksForRecord(record)}</div></td><td><div class="cc-store">${esc(ccRecordStores(record).join(', ')||'—')}</div></td><td><button class="cc-mission" onclick="event.stopPropagation();cc_openReporting(${record.id})">Open check →</button></td><td><span class="cc-sap">${sapCodeLink(record.sapcode)}</span></td><td><div>${fd(record.startdate)||'—'}</div><div class="cc-meta">to ${fd(record.enddate)||'—'}</div></td><td>${Number.isFinite(record.reporting_compliance_pct)?`<span class="cc-status ${record.reporting_compliant?'ok':'missing'}">${pct}</span><div class="cc-meta">Absent: ${absent}${backup?` · Backup: ${backup}`:''}</div>`:`<span class="cc-meta">${pct}</span>`}</td><td><span class="cc-status ${record.kpis_ok?'ok':'missing'}">${record.kpis_ok?'✓ OK':'✕ Missing'}</span></td><td><span class="cc-status ${record.global_feedback_received?'ok':'missing'}">${record.global_feedback_received?'✓ Received':'✕ Missing'}</span></td></tr>`;
   }).join('')}</tbody></table>`;
   cc_renderDetail(rows.find(record=>String(record.id)===String(cc_selectedId))||rows[0]);
 }
@@ -7038,7 +7069,7 @@ function cc_renderDetail(record){
   const emails=ccClientEmails(record),manager=ccManager(record);
   const missing=[!record.reporting_compliant?'reporting compliance':'',!record.kpis_ok?'KPI confirmation':'',!record.global_feedback_received?'global feedback':''].filter(Boolean);
   const absent=Number(record.reporting_compliance_absent)||0,backup=Number(record.reporting_compliance_backup)||0;
-  const complianceHelp=Number.isFinite(record.reporting_compliance_pct)?`${record.reporting_compliance_pct}% · ${record.reporting_compliance_reported}/${record.reporting_compliance_total} reportable shifts · Absent: ${absent}${backup?` · Absent with backup: ${backup}`:''}${record.reporting_compliance_pct>=75?' · auto-confirmed at 75%+':' · manual override available'}`:'Calculated from Reporting Check · manual override available';
+  const complianceHelp=Number.isFinite(record.reporting_compliance_pct)?`${record.reporting_compliance_pct}% · ${record.reporting_compliance_reported}/${record.reporting_compliance_total} reportable shifts · Absent: ${absent}${backup?` · Absent with backup: ${backup}`:''}${record.reporting_compliance_pct>=75?' · auto-confirmed at 75%+':' · manual override available'}`:cc_calculating&&record.startdate&&record.enddate?'Calculating…':'Compliance unavailable · manual override available';
   const sentDate=record.final_delivered_report;
   const emailActions=sentDate
     ?`<span class="cc-email disabled" style="color:var(--green);border-color:var(--green-light);background:var(--green-light)">Activation feedback sent · ${fd(sentDate)}</span>`
@@ -7053,10 +7084,10 @@ function cc_renderHistory(){
   const root=document.getElementById('cc-history');if(!root)return;
   const rows=cc_filteredRows(cc_sentRows).sort((a,b)=>String(b.final_delivered_report||'').localeCompare(String(a.final_delivered_report||'')));
   const headings='<div class="cc-history-row cc-history-columns"><span>Report / Mission</span><span>SAP code</span><span>Client</span><span>Brand</span><span>Store</span><span>Sent date</span></div>';
-  root.innerHTML=`<div class="cc-history-head"><span class="cc-history-title">Last sent reports · ${rows.length}</span><span class="cc-history-note">Showing reports sent during the last 30 days.</span></div><div class="cc-history-list">${rows.length?headings+rows.map(record=>`<div class="cc-history-row"><div><strong>${esc(record.Title||'Untitled animation')}</strong><div class="cc-meta">Mission ${missionLinksForRecord(record)}</div></div><div><span class="cc-sap">${sapCodeLink(record.sapcode)}</span></div><div>${esc(ccRecordClient(record)||'—')}</div><div>${esc(shortBrands(record).join(', ')||record.brand||'—')}</div><div>${esc(shortStores(record).join(', ')||record.store||'—')}</div><div class="cc-history-date">${fd(record.final_delivered_report)||'—'}</div></div>`).join(''):'<div class="cc-empty" style="padding:18px">No final reports were sent during the last 30 days.</div>'}</div>`;
+  root.innerHTML=`<div class="cc-history-head"><span class="cc-history-title">Last sent reports · ${rows.length}</span><span class="cc-history-note">${esc(cc_historyMessage||'Showing reports sent during the last 30 days.')}</span></div><div class="cc-history-list">${rows.length?headings+rows.map(record=>`<div class="cc-history-row"><div><strong>${esc(record.Title||'Untitled animation')}</strong><div class="cc-meta">Mission ${missionLinksForRecord(record)}</div></div><div><span class="cc-sap">${sapCodeLink(record.sapcode)}</span></div><div>${esc(ccRecordClient(record)||'—')}</div><div>${esc(shortBrands(record).join(', ')||record.brand||'—')}</div><div>${esc(shortStores(record).join(', ')||record.store||'—')}</div><div class="cc-history-date">${fd(record.final_delivered_report)||'—'}</div></div>`).join(''):cc_historyMessage?'':'<div class="cc-empty" style="padding:18px">No final reports were sent during the last 30 days.</div>'}</div>`;
 }
 async function cc_toggle(id,field,value){
-  try{await sbPatch('InsightsTracking',id,{[field]:value});const record=cc_rows.find(item=>String(item.id)===String(id));if(record)record[field]=value;cc_schemaReady=true;cc_render();toast('Closing check updated.','success');}catch(error){toast('Could not save this check. Confirm the Closing Check columns exist in Supabase.','error');}
+  try{await sbPatch('InsightsTracking',id,{[field]:value});const record=cc_rows.find(item=>String(item.id)===String(id));if(record)record[field]=value;cc_rememberEdit(id,{[field]:value});cc_schemaReady=true;cc_render();toast('Closing check updated.','success');}catch(error){toast('Could not save this check. Confirm the Closing Check columns exist in Supabase.','error');}
 }
 async function cc_sendFinalReport(id){
   const record=cc_rows.find(item=>String(item.id)===String(id));if(!record)return;
@@ -7077,6 +7108,7 @@ async function cc_sendFinalReport(id){
     const today=ccToday();
     await sbPatch('InsightsTracking',id,{final_delivered_report:today});
     record.final_delivered_report=today;
+    cc_rememberEdit(id,record);
     cc_rows=cc_rows.filter(item=>String(item.id)!==String(id));
     cc_sentRows=[record,...cc_sentRows.filter(item=>String(item.id)!==String(id))];
     cc_selectedId=cc_rows[0]?.id??null;
@@ -7095,6 +7127,7 @@ async function cc_markAlreadySent(id){
     const today=ccToday();
     await sbPatch('InsightsTracking',id,{final_delivered_report:today});
     record.final_delivered_report=today;
+    cc_rememberEdit(id,record);
     cc_rows=cc_rows.filter(item=>String(item.id)!==String(id));
     cc_sentRows=[record,...cc_sentRows.filter(item=>String(item.id)!==String(id))];
     cc_selectedId=cc_rows[0]?.id??null;
