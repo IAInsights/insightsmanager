@@ -215,6 +215,12 @@ textarea.fi{height:72px;padding:8px 10px;resize:vertical;line-height:1.5;}
 .ddo{padding:8px 10px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;}
 .ddo:hover{background:var(--g50);}
 .ddo.sel{background:var(--blue-light);}
+.ddo.brand-hidden,.tag.brand-hidden{background:#fee2e2;color:#7f1d1d;}
+.ddo.brand-hidden:hover{background:#fecaca;}
+.ddo.brand-extra,.tag.brand-extra{background:#fef3c7;color:#713f12;}
+.ddo.brand-extra:hover{background:#fde68a;}
+.brand-hidden-label{color:#991b1b;font-weight:700;}
+.tag .brand-hidden-label{flex-shrink:0;}
 .chk{width:14px;height:14px;border:1.5px solid var(--g400);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
 .ddo.sel .chk{background:var(--blue);border-color:var(--blue);}
 .ddo.sel .chk::after{content:'';width:7px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px);}
@@ -2269,7 +2275,9 @@ function accountManagerOptions(rows=allAccountManagers){
 }
 function brandOption(brand){
   const visibility=brand.visible===false?' · Hidden':brand.visible===true?' · Visible':'';
-  return {id:brand.id,label:brand.brand||'',sub:`ID ${brand.id}${visibility}`,meta:brand};
+  const label=brand.brand||'';
+  const colorClass=/extra/i.test(label)?'brand-extra':brand.visible===false?'brand-hidden':'';
+  return {id:brand.id,label,sub:`ID ${brand.id}${visibility}`,meta:brand,colorClass};
 }
 function retailersForContact(contactId){
   const linkedIds=new Set(allContactRetailers.filter(link=>String(link.contact_id)===String(contactId)).map(link=>String(link.retailer_id)));
@@ -3947,12 +3955,18 @@ function toggleDD(key){
 function closeAll(){KEYS.forEach(k=>{const m=document.getElementById('dm-'+k);if(m)m.style.display='none';const t=document.getElementById('mst-'+k);if(t)t.classList.remove('open');});}
 document.addEventListener('click',e=>{if(!e.target.closest('.msw'))closeAll();});
 function filterDD(key,q){renderOpts(key,q);}
+const hiddenBrandLabel='<span class="brand-hidden-label">Hidden</span>';
 function renderOpts(key,query){
   const list=document.getElementById('dl-'+key),q=(query||'').toLowerCase();
   const items=ms[key].all.filter(o=>!q||o.label.toLowerCase().includes(q)||o.sub.toLowerCase().includes(q));
   if(!items.length){list.innerHTML='<div class="dde">No items found</div>';return;}
   const selIds=ms[key].selected.map(o=>o.id),single=SINGLE.has(key);
-  list.innerHTML=items.map(o=>{const sel=selIds.includes(o.id)?'sel':'';const chk=single?'':`<div class="chk"></div>`;return`<div class="ddo ${sel}" onclick="event.stopPropagation();pick('${key}',${o.id})">${chk}<div class="ddot"><div>${esc(o.label)}</div>${o.sub?`<div class="ddos">${esc(o.sub)}</div>`:''}</div></div>`;}).join('');
+  list.innerHTML=items.map(o=>{
+    const sel=selIds.includes(o.id)?'sel':'';
+    const chk=single?'':'<div class="chk"></div>';
+    const detail=key==='brand'&&o.meta?.visible===false?`ID ${esc(o.id)} · ${hiddenBrandLabel}`:esc(o.sub);
+    return `<div class="ddo ${sel} ${o.colorClass||''}" onclick="event.stopPropagation();pick('${key}',${o.id})">${chk}<div class="ddot"><div>${esc(o.label)}</div>${o.sub?`<div class="ddos">${detail}</div>`:''}</div></div>`;
+  }).join('');
 }
 function pick(key,id){
   const opt=ms[key].all.find(o=>o.id===id);if(!opt)return;
@@ -3980,8 +3994,14 @@ function renderTags(key){
   if(!ms[key].selected.length){ph.style.display='';}
   else{ph.style.display='none';ms[key].selected.forEach(o=>{
     const showId=['client','brand','sector','store'].includes(key);
-    const tagLabel=key==='brand'?`${o.label} · ${o.sub}`:`${o.label}${showId?' · ID '+o.id:''}`;
-    const t=document.createElement('div');t.className='tag';t.innerHTML=`<span>${esc(tagLabel)}</span><div class="tagx" onclick="event.stopPropagation();removeTag('${key}',${o.id})"></div>`;trig.insertBefore(t,ph);
+    const hidden=key==='brand'&&o.meta?.visible===false;
+    const tagLabel=key==='brand'&&!hidden?`${o.label} · ${o.sub}`:`${o.label}${showId?' · ID '+o.id:''}`;
+    const t=document.createElement('div');
+    t.className='tag';
+    if(o.colorClass)t.classList.add(o.colorClass);
+    if(key==='brand')t.title=`${o.label} · ${o.sub}`;
+    t.innerHTML=`<span>${esc(tagLabel)}</span>${hidden?hiddenBrandLabel:''}<div class="tagx" onclick="event.stopPropagation();removeTag('${key}',${o.id})"></div>`;
+    trig.insertBefore(t,ph);
   });}
   if(key==='contact')renderContactRetailerSummary();
 }
