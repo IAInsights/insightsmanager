@@ -807,30 +807,149 @@ window._authReady=restoreSupabaseSession();
 @keyframes pinShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 </style>
 
+<style>
+.detail-back{display:none}.ef-status.ready,.sbtn.review-history{background:#eaf0fb;color:#2C519B}
+@media(max-width:760px){
+ .detail-back{display:block;align-self:flex-start;padding:10px 12px;background:white;color:#2C519B;font-weight:650;border:0;cursor:pointer}
+ body:not(.record-detail-open) :is(.wf-detail,.cc-detail){display:none}
+ body.record-detail-open :is(.wf-list,.cc-list,.cc-history){display:none}
+ body:not(.record-detail-open) :is(.wf-list,.cc-list){max-height:none}
+ body.record-detail-open .wf-layout{min-height:0}
+}
+/* Shared application shell */
+:root{--blue:#2C519B;--blue-dark:#203e7b;--blue-light:#eaf0fb;--purple:#365994;--purple-light:#edf2fa;--g50:#f5f7fb;--g100:#f0f3f8;--g200:#dfe5ef;--g300:#cdd6e3;--g400:#65748a;--g500:#5a687c;--g900:#19263d;--r:9px;--rail:210px;--surface-shadow:0 3px 14px rgba(31,54,91,.055)}
+body{padding-left:var(--rail);height:100dvh}
+.header{position:fixed;inset:0 auto 0 0;width:var(--rail);flex-direction:column;align-items:stretch;background:#fff;color:var(--g900);border-right:1px solid var(--g200);box-shadow:none;z-index:90}
+.app-brand{padding:26px 15px 21px;font-size:19px;font-weight:750;letter-spacing:-.7px}
+.header-nav{flex-flow:column nowrap;align-items:stretch;justify-content:flex-start;gap:4px;overflow:auto;padding:6px 10px}
+.tab-btn{display:flex;align-items:center;gap:11px;text-align:left;height:42px;padding:0 12px;border:0;color:var(--g700);background:transparent}
+.tab-btn svg,.shell-icon svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.tab-btn:hover,.user-menu-trigger:hover{background:var(--g100);color:var(--g900)}
+.tab-btn.active{color:var(--blue);background:var(--blue-light);font-weight:700}
+.header-meta{border-top:1px solid var(--g200);padding:10px;min-height:58px}.header-user{color:var(--g900);white-space:normal}.user-menu-panel{top:auto;bottom:calc(100% + 8px);left:0;right:auto}
+.shell-bar{display:flex;align-items:center;gap:10px;padding:14px 20px;background:white;color:var(--g900);border-bottom:1px solid var(--g200)}
+.shell-bar h1{font-family:inherit;font-size:21px;font-weight:750;line-height:1.2;letter-spacing:-.6px;margin:0}
+.shell-icon,.shell-scrim{display:none}.page,.page>*{min-width:0;min-height:0}.page{background:var(--g50)}
+#gFilterBar{justify-content:flex-start;padding:10px 20px!important;gap:8px!important}#gFilterBar>span:first-child{margin:0}.gfd-btn{height:34px;border-radius:9px;color:var(--g800)}
+.gfd:last-of-type .gfd-panel{left:auto;right:0}
+:is(.stat-card,.chart-card,.ef-metric,.ef-section,.vf,.wf-list,.wf-detail,.cc-list,.cc-detail,.cc-history,.led-card,.items-card){border:1px solid var(--g200);border-radius:13px;box-shadow:var(--surface-shadow);background:#fff}
+.stat-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:18px!important;background:white!important;border:1px solid var(--g200)!important}.stat-card .sc-lbl{order:-1;font-size:12px;color:var(--g600)!important}.stat-card .sc-val{color:var(--g900)!important;font-size:30px}.stat-card .sc-sub{color:var(--g500)!important}
+.ef-landing-title{display:none}.ef-metric-icon{background:var(--blue-light)!important;color:var(--blue)!important}.vf.recap-accent{border-top:1px solid var(--g200)}
+#p2TableWrap,#p2FutureSection{padding:10px}.p2-filter-panel,.p2-table{border-radius:12px}.p2-table .rec-title{font-size:12px}.p2-filter-row,.rc-toolbar,.rc-filter-bar,.items-toolbar,.led-toolbar,.cc-head{flex-wrap:wrap}
+.wf-layout,.cc-body{grid-template-columns:minmax(0,1fr) minmax(265px,30%)}.wf-list,.cc-list,.items-main,.led-shell,.items-card{min-width:0}.wf-table,.cc-table{min-width:760px}.rc-toolbar button,.cc-head button{flex-shrink:0}
+.p3-tab,.workflow-tool-btn{min-height:34px}.wf-detail-head,.cc-detail-head{background:#f7f9fd}
+#p3-count-pending,#p3-count-all{display:inline}
+@media(max-width:1250px){#rc_kpis{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))!important}.led-shell.editor-open,.led-shell.editor-open.questionnaire-editor{grid-template-columns:minmax(0,1fr) minmax(300px,38%)}}
+@media(max-width:1000px){
+ body{padding-left:0}.header{display:none;z-index:1500;width:min(260px,84vw);box-shadow:0 12px 40px #17264425}body.nav-open .header{display:flex}
+ body.nav-open .shell-scrim{display:block;position:fixed;inset:0;background:#192a444f;border:0;z-index:1490}
+ .shell-icon{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;min-width:40px;border:1px solid var(--g200);border-radius:9px;background:white;color:var(--blue);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
+ .shell-bar{padding:7px 12px}.shell-bar h1{font-size:18px}.shell-filter{margin-left:auto;padding:0 12px}.shell-filter[hidden]{display:none}
+ body:not(.filters-open) #gFilterBar,body:not(.filters-open) .p3-top .company-filter,body:not(.filters-open) .cc-head>:not(.cc-export),body:not(.filters-open) .rc-toolbar>:not(button):not(.rc-subline),body:not(.filters-open) .rc-toolbar button[onclick="rc_resetFilters()"],body:not(.filters-open) .led-toolbar select,body:not(.filters-open) .items-toolbar :is(select,input){display:none!important}
+ .shell-scrim:focus-visible,.tab-btn:focus-visible,.shell-icon:focus-visible{outline:3px solid var(--blue)}
+ .wf-layout,.cc-body{grid-template-columns:minmax(0,1fr)}.p3-body,.cc-shell{overflow:auto}.wf-list,.cc-list{min-height:0;max-height:45dvh;overflow:auto}.cc-body{flex:none;overflow:visible}.cc-detail,.wf-detail{min-height:0}
+ .gfd-panel,.gfd:last-of-type .gfd-panel,.rc-ms-panel,.rc-sap-picker .rc-ms-panel,.cc-sector-panel{position:fixed;top:22dvh;left:5vw;right:5vw;width:90vw;max-width:440px;margin:auto;z-index:100}
+}
+@media(max-width:760px){
+ .shell-bar{flex-shrink:0}.app-brand{padding-top:20px}#gFilterBar{padding:7px 12px!important}
+ .page.active{min-height:0}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-row{grid-template-columns:minmax(0,1fr)!important}.chart-card,.stat-card{min-width:0}
+ .p2-filter-summary{margin:0;white-space:normal}.p2-filter-label{display:none}.p2-filter-row{gap:6px}.p2-header,.p3-header{padding:8px 12px}
+ .p2-table,#rc_area table,.ef-table,.cc-table,.wf-table{display:block;min-width:0;width:100%;background:transparent;box-shadow:none}
+ :is(.p2-table,#rc_area table,.ef-table,.cc-table,.wf-table) :is(thead,colgroup){display:none}
+ :is(.p2-table,#rc_area table,.ef-table,.cc-table,.wf-table) tbody{display:grid;gap:8px;padding:5px}
+ :is(.p2-table,#rc_area table,.ef-table,.cc-table,.wf-table) tbody>tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;border:1px solid var(--g200);border-radius:12px;background:white;gap:6px}
+ :is(.p2-table,#rc_area table,.ef-table,.cc-table,.wf-table) tbody>tr>td{display:block;min-width:0!important;max-width:none!important;width:auto!important;height:auto;white-space:normal;overflow-wrap:anywhere;text-align:left!important;border:0;padding:3px!important}
+ :is(.p2-table,#rc_area table,.ef-table,.cc-table,.wf-table) td[colspan],.p2-table tr>td:is(:first-child,:nth-child(4),:nth-child(9),:nth-child(10)),.ef-table td:nth-child(2){grid-column:1/-1}
+ .p2-table td::before,.ef-table td::before,.wf-table td::before,.cc-table td::before,#rc_area td::before{display:block;font-size:10px;font-weight:650;color:var(--g500);margin-bottom:3px}
+ .p2-table .sec-row{display:block;border:0;background:transparent}.p2-table td.p2-status-action{border:0;text-align:left}.p2-table :is(input,textarea){max-width:100%}
+ .ef-record-name,.ef-record-meta{white-space:normal}.wf-list .selected,.cc-list .selected{outline:2px solid var(--blue);outline-offset:-2px}
+ .v-body,#efLanding,.fb{padding:12px!important}.toolbar{flex-wrap:wrap;height:auto;min-height:44px;gap:4px}.tb{padding-inline:8px}
+ .p3-body{padding:8px}.cc-body{padding:8px}.cc-history{margin:8px}.cc-history-row{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-history-columns{display:none}
+ #rc_stats{overflow-x:auto}#rc_kpis{display:flex!important;flex-wrap:nowrap!important}.rc-kpi{flex:0 0 104px}.rc-toolbar{gap:5px;padding:7px}.rc-filter-bar{flex-wrap:wrap}
+ .workflow-tools-bar{padding:5px 8px;gap:4px;flex-wrap:nowrap;overflow-x:auto}.workflow-tool-group{flex-wrap:nowrap;gap:4px}.workflow-tool-btn{white-space:nowrap;padding-inline:9px}
+ #page6>div:first-child{display:block!important;overflow:auto!important}#t_formPanel{border:0!important}
+ .led-shell.editor-open,.led-shell.editor-open.questionnaire-editor{grid-template-columns:minmax(0,1fr)}.led-editor,.items-editor{max-width:100%}
+ .items-stats{overflow:auto}.led-toolbar,.items-toolbar{padding:8px;gap:5px}.items-form-grid,.led-form.questionnaire{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.filters-open :is(.rc-toolbar,.cc-head,.items-toolbar,.led-toolbar){max-height:46dvh;overflow:auto}.p3-top{justify-content:flex-start}
+}
+@media(max-width:760px){
+.p2-table tbody>tr>td:nth-child(1):not([colspan])::before{content:"Record"}
+.p2-table tbody>tr>td:nth-child(2):not([colspan])::before{content:"Sector / Store"}
+.p2-table tbody>tr>td:nth-child(3):not([colspan])::before{content:"Dates"}
+.p2-table tbody>tr>td:nth-child(4):not([colspan])::before{content:"Report type / Comments"}
+.p2-table tbody>tr>td:nth-child(5):not([colspan])::before{content:"Cancelled"}
+.p2-table tbody>tr>td:nth-child(6):not([colspan])::before{content:"Not sent"}
+.p2-table tbody>tr>td:nth-child(7):not([colspan])::before{content:"Report sent"}
+.p2-table tbody>tr>td:nth-child(8):not([colspan])::before{content:"Under review"}
+.p2-table tbody>tr>td:nth-child(9):not([colspan])::before{content:"Status comments"}
+.p2-table tbody>tr>td:nth-child(10):not([colspan])::before{content:"Power BI"}
+.ef-table tbody>tr>td:nth-child(1):not([colspan])::before{content:"Status"}
+.ef-table tbody>tr>td:nth-child(2):not([colspan])::before{content:"Campaign / Client"}
+.ef-table tbody>tr>td:nth-child(3):not([colspan])::before{content:"SAP / Mission"}
+.ef-table tbody>tr>td:nth-child(4):not([colspan])::before{content:"Dates"}
+.ef-table tbody>tr>td:nth-child(5):not([colspan])::before{content:"Sector / Store"}
+.ef-table tbody>tr>td:nth-child(6):not([colspan])::before{content:"Created by"}
+.ef-table tbody>tr>td:nth-child(7):not([colspan])::before{content:"Report type"}
+#page3 .wf-table tbody>tr>td:nth-child(1):not([colspan])::before{content:"Status"}
+#page3 .wf-table tbody>tr>td:nth-child(2):not([colspan])::before{content:"Report / Mission"}
+#page3 .wf-table tbody>tr>td:nth-child(3):not([colspan])::before{content:"Client"}
+#page3 .wf-table tbody>tr>td:nth-child(4):not([colspan])::before{content:"SAP code"}
+#page3 .wf-table tbody>tr>td:nth-child(5):not([colspan])::before{content:"Operation dates"}
+#page3 .wf-table tbody>tr>td:nth-child(6):not([colspan])::before{content:"Compliance"}
+#page3 .wf-table tbody>tr>td:nth-child(7):not([colspan])::before{content:"Special"}
+#page3 .wf-table tbody>tr>td:nth-child(8):not([colspan])::before{content:"Report type"}
+#page3 .wf-table tbody>tr>td:nth-child(9):not([colspan])::before{content:"Power BI"}
+#page4 .wf-table tbody>tr>td:nth-child(1):not([colspan])::before{content:"Report / Mission"}
+#page4 .wf-table tbody>tr>td:nth-child(2):not([colspan])::before{content:"Client / Brand / SAP"}
+#page4 .wf-table tbody>tr>td:nth-child(3):not([colspan])::before{content:"Status"}
+#page4 .wf-table tbody>tr>td:nth-child(4):not([colspan])::before{content:"Operation dates"}
+#page4 .wf-table tbody>tr>td:nth-child(5):not([colspan])::before{content:"Special"}
+#page4 .wf-table tbody>tr>td:nth-child(6):not([colspan])::before{content:"Report type"}
+#page4 .wf-table tbody>tr>td:nth-child(7):not([colspan])::before{content:"Power BI"}
+.cc-table tbody>tr>td:nth-child(1):not([colspan])::before{content:"Alert"}
+.cc-table tbody>tr>td:nth-child(2):not([colspan])::before{content:"Animation / Mission"}
+.cc-table tbody>tr>td:nth-child(3):not([colspan])::before{content:"Store"}
+.cc-table tbody>tr>td:nth-child(4):not([colspan])::before{content:"Reporting Check"}
+.cc-table tbody>tr>td:nth-child(5):not([colspan])::before{content:"SAP code"}
+.cc-table tbody>tr>td:nth-child(6):not([colspan])::before{content:"Operation dates"}
+.cc-table tbody>tr>td:nth-child(7):not([colspan])::before{content:"Compliance"}
+.cc-table tbody>tr>td:nth-child(8):not([colspan])::before{content:"KPIs"}
+.cc-table tbody>tr>td:nth-child(9):not([colspan])::before{content:"Global feedback"}
+#rc_area table tbody>tr>td:nth-child(1):not([colspan])::before{content:"Date / Mission"}
+#rc_area table tbody>tr>td:nth-child(2):not([colspan])::before{content:"Promoter"}
+#rc_area table tbody>tr>td:nth-child(3):not([colspan])::before{content:"Scheduled store"}
+#rc_area table tbody>tr>td:nth-child(4):not([colspan])::before{content:"Client / Brand / Campaign"}
+#rc_area table tbody>tr>td:nth-child(5):not([colspan])::before{content:"Questionnaire"}
+#rc_area table tbody>tr>td:nth-child(6):not([colspan])::before{content:"Sales"}
+#rc_area table tbody>tr>td:nth-child(7):not([colspan])::before{content:"Special"}
+#rc_area table tbody>tr>td:nth-child(8):not([colspan])::before{content:"Reported store"}
+#rc_area table tbody>tr>td:nth-child(9):not([colspan])::before{content:"Reported brand"}
+#rc_area table tbody>tr>td:nth-child(10):not([colspan])::before{content:"Pieces"}
+#rc_area table tbody>tr>td:nth-child(11):not([colspan])::before{content:"Turnover"}
+#rc_area table tbody>tr>td:nth-child(12):not([colspan])::before{content:"Status"}
+}
+</style>
 <!-- HEADER -->
-<div class="header">
+<div class="header" id="appRail" role="navigation" aria-label="Pages">
+  <div class="app-brand">Insights Manager</div>
   <div class="header-nav">
-    <button class="tab-btn active" id="tab0btn" onclick="switchTab(0)">Dashboard</button>
-    <button class="tab-btn"        id="tab1btn" onclick="switchTab(1)">New Record &amp; List</button>
-    <button class="tab-btn"        id="tab2btn" onclick="switchTab(2)">Status Updates</button>
-    <button class="tab-btn"        id="tab3btn" onclick="switchTab(3)">Under Review</button>
-    <button class="tab-btn"        id="tab4btn" onclick="switchTab(4)">Ready to Send</button>
-    <button class="tab-btn"        id="tab9btn" onclick="switchTab(9)">Closing Check</button>
-    <button class="tab-btn"        id="tab8btn" onclick="switchTab(8)">Reporting Check</button>
-    <button class="tab-btn"        id="tab10btn" onclick="switchWorkflowTool()">Workflow Tools</button>
+    <button class="tab-btn active" id="tab0btn" onclick="switchTab(0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Dashboard</button>
+    <button class="tab-btn"        id="tab1btn" onclick="switchTab(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z M9 11h6m-6 4h6"/></svg>New Record &amp; List</button>
+    <button class="tab-btn"        id="tab2btn" onclick="switchTab(2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0114-4l2 2m0-5v5h-5 M20 14a8 8 0 01-14 4l-2-2m0 5v-5h5"/></svg>Status Updates</button>
+    <button class="tab-btn"        id="tab3btn" onclick="switchTab(3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 100 14 7 7 0 000-14z M15 15l6 6"/></svg>Under Review</button>
+    <button class="tab-btn"        id="tab4btn" onclick="switchTab(4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l18-7-6 18-4-7z M11 14l10-11"/></svg>Ready to Send</button>
+    <button class="tab-btn"        id="tab9btn" onclick="switchTab(9)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4z M7 12l3 3 7-7"/></svg>Closing Check</button>
+    <button class="tab-btn"        id="tab8btn" onclick="switchTab(8)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18 M5 17V9h3v8zm6 0V4h3v13zm6 0v-6h3v6z"/></svg>Reporting Check</button>
+    <button class="tab-btn"        id="tab10btn" onclick="switchWorkflowTool()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5"/></svg>Workflow Tools</button>
   </div>
   <div class="header-meta">
     <details class="user-menu" id="userMenu">
       <summary class="user-menu-trigger"><span id="userGreeting" class="header-user"></span><svg class="user-menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5z"/></svg></summary>
       <div class="user-menu-panel">
         <div class="user-menu-version">
-          <div class="user-menu-version-number">V2026.10.15.2</div>
+          <div class="user-menu-version-number">V2026.12.21.1</div>
           <div class="release-heading">What&rsquo;s new</div>
-          <ul class="release-list">
-            <li>Reporting Check now reads the sanitized Club Avolta submission status for consistent results across users.</li>
-            <li>Status Updates shows comment text without a label and leaves the space empty when there is no comment.</li>
-            <li>The saved Under Review date is smaller.</li>
-          </ul>
+          <ul class="release-list"><li>Page navigation moves to the sidebar, with compact filters and record cards on phones.</li><li>Status counts match the filtered list. Validated reports appear as Ready to send, with their review date kept in history.</li></ul>
         </div>
         <button type="button" class="user-menu-logout" onclick="doLogout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 17v-3H9v-4h7V7l5 5-5 5M14 2c1.1 0 2 .9 2 2v2h-2V4H5v16h9v-2h2v2c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h9z"/></svg>Log out</button>
       </div>
@@ -839,6 +958,12 @@ window._authReady=restoreSupabaseSession();
 </div>
 
 <!-- PAGE 1 -->
+<button type="button" class="shell-scrim" tabindex="-1" aria-label="Close menu" onclick="setRail(false)"></button>
+<header class="shell-bar">
+  <button type="button" id="menuToggle" class="shell-icon" aria-label="Open page menu" aria-controls="appRail" aria-expanded="false" onclick="setRail(true)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <h1 id="pageHeading">Dashboard</h1>
+  <button type="button" class="shell-icon shell-filter" id="mobileFilters" aria-expanded="false" onclick="setMobileFilters(!document.body.classList.contains('filters-open'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg> Filters</button>
+</header>
 <!-- GLOBAL FILTER BAR -->
 <div id="gFilterBar" style="display:none;background:#fff;border-bottom:1px solid var(--g200);padding:6px 20px;flex-shrink:0;flex-wrap:wrap;align-items:center;gap:6px;">
   <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--g400);">Filter</span>
@@ -962,6 +1087,7 @@ window._authReady=restoreSupabaseSession();
                 <option value="active">In progress</option>
                 <option value="planned">Planned</option>
                 <option value="review">Under review</option>
+                <option value="ready">Ready to send</option>
                 <option value="sent">Report sent</option>
                 <option value="provisional">Provisional</option>
                 <option value="cancelled">Cancelled</option>
@@ -1160,7 +1286,7 @@ window._authReady=restoreSupabaseSession();
         <h2 id="p3-report-count">0 reports</h2>
         <div class="p3-tabs">
           <button class="p3-tab active" id="p3-tab-pending" onclick="setP3View('pending')">Pending validation <span id="p3-count-pending" style="margin-left:5px;font-family:monospace;font-weight:800;">0</span></button>
-          <button class="p3-tab" id="p3-tab-all" onclick="setP3View('all')">All under review <span id="p3-count-all" style="margin-left:5px;font-family:monospace;font-weight:800;">0</span></button>
+          <button class="p3-tab" id="p3-tab-all" onclick="setP3View('all')">Review history <span id="p3-count-all" style="margin-left:5px;font-family:monospace;font-weight:800;">0</span></button>
         </div>
         <select class="company-filter" id="p3-company-filter" onchange="updateReviewCompanyFilter(3)" title="Filter by company">
           <option value="">All companies</option>
@@ -2171,7 +2297,36 @@ function switchWorkflowTool(n=currentWorkflowTool){
   switchTab(toolPage);
 }
 
+function setRail(open){
+  const wasOpen=document.body.classList.toggle('nav-open',open);
+  document.getElementById('menuToggle').setAttribute('aria-expanded',String(wasOpen));
+  if(open)document.querySelector('.header-nav .active')?.focus();
+  else if(matchMedia('(max-width:1000px)').matches)document.getElementById('menuToggle').focus();
+}
+function setMobileFilters(open){
+  document.body.classList.toggle('filters-open',open);
+  document.getElementById('mobileFilters').setAttribute('aria-expanded',String(open));
+  if(!open)closeAllGFD();
+}
+document.addEventListener('keydown',event=>{
+  if(!document.body.classList.contains('nav-open'))return;
+  if(event.key==='Escape'){setRail(false);return;}
+  if(event.key!=='Tab')return;
+  const controls=[...document.querySelectorAll('#appRail button,#appRail summary')].filter(el=>el.getClientRects().length);
+  const first=controls[0],last=controls.at(-1);
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+});
+matchMedia('(max-width:1000px)').addEventListener('change',()=>{if(document.body.classList.contains('nav-open'))setRail(false);setMobileFilters(false);});
 function switchTab(n){
+  if(document.body.classList.contains('nav-open'))setRail(false);
+  if(n!==currentTab){setMobileFilters(false);document.body.classList.remove('record-detail-open');}
+  const pageButton=document.getElementById('tab'+n+'btn')||document.getElementById('tab10btn');
+  document.getElementById('pageHeading').textContent=pageButton.textContent.trim();
+  document.querySelectorAll('.header-nav button').forEach(button=>{
+    if(button===pageButton)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  });
+  document.getElementById('mobileFilters').hidden=n===6;
   const pageChanged=n!==currentTab;
   if(pageChanged)resetFiltersForPage(currentTab);
   currentTab=n;
@@ -2192,7 +2347,7 @@ function switchTab(n){
     if(button)button.classList.toggle('active',n===i);
   });
   document.querySelectorAll('[data-led-table]').forEach(button=>button.classList.toggle('active',n===11&&button.dataset.ledTable===led_table));
-  showGFilterBar(n===1||n===2);
+  showGFilterBar(n===0||n===1||n===2);
   if(n===0) renderDashboard();
   if(n===1) renderEFLanding();
   if(n===2) loadP2();
@@ -2771,7 +2926,7 @@ function showDashboard(){
 function renderDashboard(){
   const panel=document.getElementById('dashPanel');
   if(!panel||!allRec.length) return;
-  const allRecF=allRec;
+  const allRecF=applyGlobalFilter(allRec);
 
   const thisYear = new Date().getFullYear();
   const lastYear = thisYear - 1;
@@ -2779,7 +2934,7 @@ function renderDashboard(){
   const total     = allRecF.length;
   const active    = allRecF.filter(isInRange).length;
   const sent      = allRecF.filter(r=>r.first_report_date).length;
-  const review    = allRecF.filter(r=>r.under_review_date&&!r.first_report_date).length;
+  const review    = allRecF.filter(p2IsUnderReview).length;
   const cancelled = allRecF.filter(r=>r.cancelled_date).length;
   const convRate  = total?Math.round(sent/total*100):0;
 
@@ -2831,7 +2986,7 @@ function renderDashboard(){
   const activeNow   = allRecF.filter(r=>isInRange(r));
   const activeTotal = activeNow.length;
   const activeSent  = activeNow.filter(r=>r.first_report_date&&!r.cancelled_date).length;
-  const activeReview= activeNow.filter(r=>r.under_review_date&&!r.first_report_date&&!r.cancelled_date).length;
+  const activeReview= activeNow.filter(p2IsUnderReview).length;
   const activeRest  = Math.max(0, activeTotal - activeSent - activeReview);
   const activeRate  = activeTotal?Math.round(activeSent/activeTotal*100):0;
   const statusData=[
@@ -3179,8 +3334,9 @@ function isOperationalReportRecord(record){
 }
 function efRecordStatus(record,scope='active'){
   if(record.cancelled_date)return{label:'Cancelled',cls:'cancelled'};
-  if(record.first_report_date)return{label:'Report sent',cls:'sent'};
-  if(record.under_review_date)return{label:'Under review',cls:'review'};
+  if(p2IsSent(record))return{label:'Report sent',cls:'sent'};
+  if(record.validated_date)return{label:'Ready to send',cls:'ready'};
+  if(p2IsUnderReview(record))return{label:'Under review',cls:'review'};
   if(!missionIdsForRecord(record).length)return{label:'Provisional',cls:'provisional'};
   if(scope==='upcoming')return{label:'Planned',cls:'planned'};
   if(scope==='past')return{label:'Ended',cls:'ended'};
@@ -3791,13 +3947,20 @@ function toggleP2Sort(){
   applyP2Filter();
 }
 
+function p2RowsForScope(records,scope){
+  if(scope==='all')return records.slice();
+  let rows=records.filter(r=>!r.startdate||r.startdate<=todayISO);
+  if(scope==='active')   rows=rows.filter(p2IsCurrentReport);
+  else if(scope==='none')     rows=rows.filter(r=>!p2HasAnyStatus(r)&&!r.cancelled_date);
+  else if(scope==='progress') rows=rows.filter(p2IsInProgress);
+  else if(scope==='complete') rows=rows.filter(r=>p2IsSent(r)&&!r.cancelled_date);
+  else if(scope==='review')   rows=rows.filter(p2IsUnderReview);
+  else if(scope==='notsent')  rows=rows.filter(r=>!!r.not_sent_date&&!r.cancelled_date);
+  else if(scope==='cancel')   rows=rows.filter(r=>!!r.cancelled_date);
+  return rows;
+}
 function applyP2Filter(){
-  let rows=applyGlobalFilter(p2All)
-    .filter(r=>!isNoReportingRecord(r));
-
-  // Split: future (startdate > today) vs current/past
-  const futureRows=rows.filter(r=>r.startdate&&r.startdate>todayISO&&isOperationalReportRecord(r)&&!r.cancelled_date);
-  if(p2Filter!=='all')rows=rows.filter(r=>!r.startdate||r.startdate<=todayISO);
+  let rows=applyGlobalFilter(p2All).filter(r=>!isNoReportingRecord(r));
   if(p2Search.brand) rows=rows.filter(r=>{
     const q=p2Search.brand;
     const br=shortBrands(r).join(' ').toLowerCase();
@@ -3809,13 +3972,9 @@ function applyP2Filter(){
     const st=shortStores(r).join(' ').toLowerCase();
     return st.includes(q)||(r.store||'').toLowerCase().includes(q);
   });
-  if(p2Filter==='active')   rows=rows.filter(p2IsCurrentReport);
-  else if(p2Filter==='none')     rows=rows.filter(r=>!p2HasAnyStatus(r)&&!r.cancelled_date);
-  else if(p2Filter==='progress') rows=rows.filter(p2IsInProgress);
-  else if(p2Filter==='complete') rows=rows.filter(r=>p2IsSent(r)&&!r.cancelled_date);
-  else if(p2Filter==='review')   rows=rows.filter(p2IsUnderReview);
-  else if(p2Filter==='notsent')  rows=rows.filter(r=>!!r.not_sent_date&&!r.cancelled_date);
-  else if(p2Filter==='cancel')   rows=rows.filter(r=>!!r.cancelled_date);
+  const baseRows=rows;
+  const futureRows=rows.filter(r=>r.startdate&&r.startdate>todayISO&&isOperationalReportRecord(r)&&!r.cancelled_date);
+  rows=p2RowsForScope(baseRows,p2Filter);
   // Sort by start date
   rows.sort((a,b)=>{
     const da=a.startdate||'', db=b.startdate||'';
@@ -3823,26 +3982,23 @@ function applyP2Filter(){
   });
   p2Filt=rows;
   p2FutureRows=futureRows;
-  renderP2Stats();
+  renderP2Stats(baseRows);
   renderP2();
   renderP2Future();
   setP2View(p2View2);
 }
 
-function renderP2Stats(){
-  const all = applyGlobalFilter(p2All).filter(r=>!isNoReportingRecord(r));
-  const activeNow  = all.filter(p2IsCurrentReport);
-  const activeCount= activeNow.length;
-
-  // Scoped counts — always from active now only
-  const none    = activeNow.filter(r=>!p2HasAnyStatus(r)&&!r.cancelled_date).length;
-  const prog    = activeNow.filter(p2IsInProgress).length;
-  const rev     = activeNow.filter(p2IsUnderReview).length;
-  const sent    = activeNow.filter(p2IsSent).length;
-  const notsent = activeNow.filter(r=>!!r.not_sent_date&&!r.cancelled_date).length;
-  const convBase=activeNow.length;
-  const conv    = convBase?Math.round(sent/convBase*100):0;
-
+function renderP2Stats(all){
+  const activeNow=p2RowsForScope(all,'active');
+  const activeCount=activeNow.length;
+  const none=p2RowsForScope(all,'none').length;
+  const prog=p2RowsForScope(all,'progress').length;
+  const rev=p2RowsForScope(all,'review').length;
+  const sent=p2RowsForScope(all,'complete').length;
+  const notsent=p2RowsForScope(all,'notsent').length;
+  const activeSent=activeNow.filter(p2IsSent).length;
+  const convBase=activeCount;
+  const conv=convBase?Math.round(activeSent/convBase*100):0;
   const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
   set('cnt-all',all.length);
   set('cnt-active',  activeCount);
@@ -3851,7 +4007,7 @@ function renderP2Stats(){
   set('cnt-review',  rev);
   set('cnt-complete',sent);
   set('cnt-notsent', notsent);
-  set('cnt-conversion',`Sent ${sent} / Active campaigns ${convBase} (${conv}%)`);
+  set('cnt-conversion',`Sent ${activeSent} / Active campaigns ${convBase} (${conv}%)`);
 }
 
 function renderP2(){
@@ -3881,7 +4037,8 @@ function renderP2(){
   sec(otherActive,'Other active report types');
   sec(future,'Coming soon');
   sec(noStatus,'No status yet');
-  sec(inProgress,'Under review');
+  sec(inProgress.filter(p2IsUnderReview),'Under review');
+  sec(inProgress.filter(r=>!p2IsUnderReview(r)),'Other statuses');
   sec(cancelled,'Cancelled');
   sec(complete,'Report sent');
   tbody.innerHTML=h;
@@ -3922,7 +4079,7 @@ function p2Row(r){
   const storeNames = shortStores(r);
   const title   = r.Title || client;
   const canRow  = r.cancelled_date?'cancelled-row':'';
-  const sentRow = r.first_report_date&&!r.cancelled_date?'p2-sent-row':'';
+  const sentRow = p2IsSent(r)&&!r.cancelled_date?'p2-sent-row':'';
   const pbiUrl = safeHttpUrl(r.powerbi_url);
   const pbiLink = pbiUrl?`<a class="pbi-link" href="${esc(pbiUrl)}" target="_blank" rel="noopener noreferrer" title="Open Power BI"><svg viewBox="0 0 24 24"><path d="M3 3h7v4H3zm0 6h7v12H3zm9-6h9v18h-9z"/></svg></a>`:'';
 
@@ -3970,6 +4127,10 @@ function p2Row(r){
 function sBtn(r,col,label,doneClass){
   const v=r[col],cls=v?doneClass:'',ds=v?fd(v):'Click to set';
   const hint=v?`${label}: ${fd(v)}. Click to clear.`:`${label}: click to set.`;
+  if(col==='under_review_date'&&v&&!p2IsUnderReview(r)){
+    const stage=efRecordStatus(r).label;
+    return `<button type="button" class="sbtn review-history" title="${esc(hint)}" aria-label="${esc(stage+'. '+hint)}" onclick="toggleStatus(${r.id},'under_review_date',true)"><span class="sbtn-lbl">${esc(stage)}</span><span class="sbtn-date">Reviewed ${esc(fd(v))}</span></button>`;
+  }
   if(col!=='under_review_date')return `<button type="button" class="sbtn s-check ${cls}" title="${esc(hint)}" aria-label="${esc(hint)}" aria-pressed="${!!v}" onclick="toggleStatus(${r.id},'${col}',${v?'true':'false'})"><span aria-hidden="true">${v?'✓':''}</span></button>`;
   return `<button type="button" class="sbtn ${cls}" title="${esc(hint)}" aria-label="${esc(hint)}" onclick="toggleStatus(${r.id},'${col}',${v?'true':'false'})"><span class="sbtn-lbl">${label}</span><span class="sbtn-date">${ds}</span></button>`;
 }
@@ -4008,7 +4169,7 @@ async function saveNotSent(id){
     const today=new Date().toISOString().split('T')[0];
     await sbPatch('InsightsTracking',id,{not_sent_date:today,not_sent_reason:reason});
     [p2All,p2Filt].forEach(arr=>arr.forEach(r=>{if(r.id===id){r.not_sent_date=today;r.not_sent_reason=reason;}}));
-    renderP2Stats(); renderP2();
+    applyP2Filter();
     toast('Marked as not sent','success');
   }catch(e){toast('Failed: '+e.message,'error');}
   finally{showLoad(false);}
@@ -4020,7 +4181,7 @@ async function clearNotSent(id){
     showLoad(true);
     await sbPatch('InsightsTracking',id,{not_sent_date:null,not_sent_reason:null});
     [p2All,p2Filt].forEach(arr=>arr.forEach(r=>{if(r.id===id){r.not_sent_date=null;r.not_sent_reason=null;}}));
-    renderP2Stats(); renderP2();
+    applyP2Filter();
     toast('Not Sent cleared','success');
   }catch(e){toast('Failed: '+e.message,'error');}
   finally{showLoad(false);}
@@ -4217,10 +4378,10 @@ async function loadP3(force=false){
     try{
       let rows;
       try{
-        rows = await sbGet('InsightsTracking?select=id,Title,client,brand,sapcode,mission_id,mission_ids,store,brand_ids,store_ids,sector_ids,report_type_ids,client_fk,company_ids,startdate,enddate,comments_status,powerbi_url,powerbi_title,contactName_Email,under_review_date,validated_date,validated_by,first_report_date,email_sent_date,reporting_compliant,kpis_ok,global_feedback_received&under_review_date=not.is.null&order=under_review_date.desc');
+        rows = await sbGet('InsightsTracking?select=id,Title,client,brand,sapcode,mission_id,mission_ids,store,brand_ids,store_ids,sector_ids,report_type_ids,client_fk,company_ids,startdate,enddate,comments_status,powerbi_url,powerbi_title,contactName_Email,under_review_date,validated_date,validated_by,cancelled_date,first_report_date,email_sent_date,reporting_compliant,kpis_ok,global_feedback_received&under_review_date=not.is.null&order=under_review_date.desc');
         cc_schemaReady=true;
       }catch(error){
-        rows = await sbGet('InsightsTracking?select=id,Title,client,brand,sapcode,mission_id,store,brand_ids,store_ids,sector_ids,report_type_ids,client_fk,company_ids,startdate,enddate,comments_status,powerbi_url,powerbi_title,contactName_Email,under_review_date,validated_date,validated_by,first_report_date,email_sent_date&under_review_date=not.is.null&order=under_review_date.desc');
+        rows = await sbGet('InsightsTracking?select=id,Title,client,brand,sapcode,mission_id,store,brand_ids,store_ids,sector_ids,report_type_ids,client_fk,company_ids,startdate,enddate,comments_status,powerbi_url,powerbi_title,contactName_Email,under_review_date,validated_date,validated_by,cancelled_date,first_report_date,email_sent_date&under_review_date=not.is.null&order=under_review_date.desc');
         rows.forEach(record=>{record.reporting_compliant=false;record.kpis_ok=false;record.global_feedback_received=false;});
         cc_schemaReady=false;
       }
@@ -4294,7 +4455,7 @@ function resetReviewFilters(page){
 let p3PageSize=30, p3Page=0, p3CurrentRows=[];
 const workflowSelected={3:null,4:null};
 
-function selectWorkflowRecord(page,id){workflowSelected[page]=id;page===3?renderP3():renderP4();}
+function selectWorkflowRecord(page,id){workflowSelected[page]=id;page===3?renderP3():renderP4();openSelectedDetail();}
 function workflowCompliance(record){
   if(!Number.isFinite(record.reporting_compliance_pct))return '<span class="wf-status pending">Unavailable</span>';
   const cls=record.reporting_compliance_pct>=75?'ok':'pending';
@@ -4390,7 +4551,7 @@ function renderWorkflowLayout(body,rows,page){
   body.innerHTML=`<div class="wf-layout"><div class="wf-list"><table class="wf-table">
     <colgroup>${page===4?'<col style="width:225px"><col style="width:185px"><col style="width:78px"><col style="width:120px"><col style="width:80px"><col style="width:115px"><col style="width:145px">':'<col style="width:78px"><col style="width:205px"><col style="width:135px"><col style="width:90px"><col style="width:120px"><col style="width:85px"><col style="width:80px"><col style="width:115px"><col style="width:145px">'}</colgroup>
     <thead><tr>${page===4?'<th>Report / Mission</th><th style="text-align:center">Client / Brand / SAP</th><th>Status</th>':'<th>Status</th><th>Report / Mission</th><th>Client</th><th>SAP code</th>'}<th>Operation dates</th>${showCompliance?'<th>Compliance</th>':''}<th>Special</th><th>Report Type</th><th>Power BI</th></tr></thead>
-    <tbody>${tableRows}</tbody></table></div><aside class="wf-detail">${workflowDetail(selected,page)}</aside></div>`;
+    <tbody>${tableRows}</tbody></table></div><aside class="wf-detail"><button class="detail-back" type="button" onclick="returnToQueue()">← Back to list</button>${workflowDetail(selected,page)}</aside></div>`;
 }
 
 function renderP3(){
@@ -4402,7 +4563,7 @@ function renderP3(){
   if(cid3)filteredRows=filteredRows.filter(r=>matchesCompany(r,cid3));
   if(sid3)filteredRows=filteredRows.filter(r=>matchesSector(r,sid3));
   if(clientQuery)filteredRows=filteredRows.filter(record=>String(shortClient(record)||record.client||'').toLowerCase().includes(clientQuery));
-  const pendingRows=filteredRows.filter(r=>!r.validated_date&&!r.email_sent_date&&!r.first_report_date);
+  const pendingRows=filteredRows.filter(p2IsUnderReview);
   const pendingCount=document.getElementById('p3-count-pending');
   const allCount=document.getElementById('p3-count-all');
   if(pendingCount)pendingCount.textContent=pendingRows.length;
@@ -6573,7 +6734,17 @@ function cc_exportExcel(){
   XLSX.utils.book_append_sheet(book,sheet,'Closing Check');
   XLSX.writeFile(book,'Closing_Check_'+ccToday()+'.xlsx');
 }
-function cc_select(id){cc_selectedId=id;cc_render();}
+function openSelectedDetail(){
+  if(matchMedia('(max-width:760px)').matches){
+    document.body.classList.add('record-detail-open');
+    document.querySelector('.page.active .detail-back')?.focus();
+  }
+}
+function returnToQueue(){
+  document.body.classList.remove('record-detail-open');
+  document.querySelector('.page.active tr.selected')?.scrollIntoView({block:'nearest'});
+}
+function cc_select(id){cc_selectedId=id;cc_render();openSelectedDetail();}
 async function cc_applyAutomaticCompliance(){
   await applyReportingCompliance(cc_rows,{autoConfirm:true});
 }
@@ -6619,7 +6790,7 @@ function cc_renderDetail(record){
     :allReady&&emails.length
       ?`<button class="cc-email" type="button" onclick="cc_sendFinalReport(${record.id})">Open email &amp; mark feedback delivered</button>`
       :`<span class="cc-email disabled">${emails.length?'Open client email':'No client email linked'}</span>`;
-  detail.innerHTML=`<div class="cc-detail-head"><div class="cc-eyebrow">Final client check · ${ccCountdownLabel(record.enddate)}</div><div class="cc-detail-title">${esc(record.Title||'Untitled animation')}</div><div class="cc-detail-sub">Mission ${missionLinksForRecord(record)} · SAP ${sapCodeLink(record.sapcode)} · ${esc(shortReportTypes(record).join(', ')||'No report type')}</div><div class="cc-date-range"><strong>Operation date range</strong>${fd(record.startdate)||'—'} → ${fd(record.enddate)||'—'}</div></div><div class="cc-detail-body"><div class="cc-section"><div class="cc-section-title">Insights Manager</div><div class="cc-check-label">${esc(manager.name)}</div>${manager.email?`<div class="cc-check-help">${esc(manager.email)}</div>`:''}</div><div class="cc-section"><div class="cc-section-title">Final requirements</div>${cc_checkHtml(!!record.reporting_compliant,'Reporting compliance (75% minimum)',complianceHelp,'reporting_compliant',record.id)}${cc_checkHtml(!!record.kpis_ok,'KPIs checked','Select when results and data quality are confirmed','kpis_ok',record.id)}${cc_checkHtml(!!record.global_feedback_received,'Global feedback received','Select when final feedback is confirmed','global_feedback_received',record.id)}</div><div class="cc-section"><div class="cc-section-title">Power BI</div>${safeHttpUrl(record.powerbi_url)?`<a class="cc-pbi" style="width:100%;justify-content:center;padding:7px" href="${esc(safeHttpUrl(record.powerbi_url))}" target="_blank" rel="noopener noreferrer">${esc(record.powerbi_title||'Open Power BI report')}</a>`:'<div class="cc-meta">No Power BI link set.</div>'}</div></div><div class="cc-detail-foot"><div class="cc-ready-note" style="color:${allReady?'var(--green)':'var(--amber)'}">${allReady?'All requirements met · client email is ready':`Waiting for ${missing.join(', ')||'database setup'}`}</div>${emailActions}</div>`;
+  detail.innerHTML=`<button class="detail-back" type="button" onclick="returnToQueue()">← Back to list</button><div class="cc-detail-head"><div class="cc-eyebrow">Final client check · ${ccCountdownLabel(record.enddate)}</div><div class="cc-detail-title">${esc(record.Title||'Untitled animation')}</div><div class="cc-detail-sub">Mission ${missionLinksForRecord(record)} · SAP ${sapCodeLink(record.sapcode)} · ${esc(shortReportTypes(record).join(', ')||'No report type')}</div><div class="cc-date-range"><strong>Operation date range</strong>${fd(record.startdate)||'—'} → ${fd(record.enddate)||'—'}</div></div><div class="cc-detail-body"><div class="cc-section"><div class="cc-section-title">Insights Manager</div><div class="cc-check-label">${esc(manager.name)}</div>${manager.email?`<div class="cc-check-help">${esc(manager.email)}</div>`:''}</div><div class="cc-section"><div class="cc-section-title">Final requirements</div>${cc_checkHtml(!!record.reporting_compliant,'Reporting compliance (75% minimum)',complianceHelp,'reporting_compliant',record.id)}${cc_checkHtml(!!record.kpis_ok,'KPIs checked','Select when results and data quality are confirmed','kpis_ok',record.id)}${cc_checkHtml(!!record.global_feedback_received,'Global feedback received','Select when final feedback is confirmed','global_feedback_received',record.id)}</div><div class="cc-section"><div class="cc-section-title">Power BI</div>${safeHttpUrl(record.powerbi_url)?`<a class="cc-pbi" style="width:100%;justify-content:center;padding:7px" href="${esc(safeHttpUrl(record.powerbi_url))}" target="_blank" rel="noopener noreferrer">${esc(record.powerbi_title||'Open Power BI report')}</a>`:'<div class="cc-meta">No Power BI link set.</div>'}</div></div><div class="cc-detail-foot"><div class="cc-ready-note" style="color:${allReady?'var(--green)':'var(--amber)'}">${allReady?'All requirements met · client email is ready':`Waiting for ${missing.join(', ')||'database setup'}`}</div>${emailActions}</div>`;
 }
 function cc_renderHistory(){
   const root=document.getElementById('cc-history');if(!root)return;
