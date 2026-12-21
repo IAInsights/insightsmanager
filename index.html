@@ -837,6 +837,9 @@ window._authReady=restoreSupabaseSession();
 .ef-status.ready,.sbtn.review-ready{background:var(--row-bg);color:var(--state-ink)}
 .sbtn.review-ready .sbtn-lbl{color:var(--state-ink)}
 .p2-table tbody tr.p2-item,.p2-table tbody tr.p2-item td{background:var(--row-bg)}
+#page2{--campaign-divider:#a8b4c0}
+@media(min-width:761px){.p2-table tbody tr.p2-item:not(:last-child)>td{border-bottom:1px solid var(--campaign-divider)}}
+@media(max-width:760px){#page2 .p2-table tbody tr.p2-item{border-color:var(--campaign-divider)}}
 .p2-secondary,.p2-note strong{color:var(--g600);font-size:11px}
 .p2-state{display:inline-block;color:var(--state-ink);font-size:10px;font-weight:700}
 .p2-note strong{display:block}.p2-note div{white-space:pre-wrap}.p2-note+.p2-note{margin-top:5px}
