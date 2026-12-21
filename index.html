@@ -180,6 +180,10 @@ textarea.fi{height:72px;padding:8px 10px;resize:vertical;line-height:1.5;}
 .v-msg svg{width:18px;height:18px;fill:var(--green);}
 .va-btn{padding:8px 16px;border-radius:var(--r);border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;}
 .va-btn.edit{background:var(--blue);color:#fff;}
+.recap-footer{display:flex;justify-content:flex-end;flex:none;width:100%;max-width:1298px;align-self:center;padding:8px 24px max(10px,env(safe-area-inset-bottom));}
+.recap-delete{display:inline-flex;align-items:center;gap:5px;background:var(--red-light);color:var(--red);border:1.5px solid var(--red);}
+#recapCancel:disabled{opacity:.65;cursor:default;}
+@media(max-width:700px){.v-actions{flex-wrap:wrap;padding:8px 12px;gap:6px;}.v-actions .v-msg{flex:1 1 calc(100% - 95px);}.recap-footer{padding-inline:12px;}}
 .va-btn.edit:hover{background:var(--blue-dark);}
 .va-btn.newrec{background:#fff;color:var(--g600);border:1px solid var(--g300);}
 .va-btn.newrec:hover{background:var(--g50);}
@@ -1348,15 +1352,18 @@ body{padding-left:var(--rail);height:100dvh}
         </button>
         <span class="v-msg"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Record saved successfully</span>
         <button class="va-btn edit" onclick="enterEditMode()">Correct</button>
+        <button type="button" class="va-btn newrec" id="recapCancel" onclick="enterEditMode(true)" title="Cancel this record">Cancel</button>
         <button class="va-btn newrec" onclick="newRecord()">+ New Record</button>
-        <button class="va-btn" onclick="confirmDelete()" style="background:var(--red-light);color:var(--red);border:1.5px solid var(--red);margin-left:auto;" title="Delete this record">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-          Delete
-        </button>
       </div>
       <div class="v-body">
         <div class="v-title recap-header"><span id="vTitle"></span><span id="vCreated" class="recap-created"></span></div>
         <div class="v-grid" id="vGrid"></div>
+      </div>
+      <div class="recap-footer">
+        <button class="va-btn recap-delete" type="button" onclick="confirmDelete()" title="Delete this record">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+          Delete
+        </button>
       </div>
     </div>
   </div>
@@ -3766,6 +3773,10 @@ function showView(r){
   document.getElementById('emptyState').style.display='none';
   document.getElementById('formWrap').style.display='none';
   document.getElementById('viewWrap').style.display='flex';
+  const cancelButton=document.getElementById('recapCancel');
+  cancelButton.disabled=!!r.cancelled_date;
+  cancelButton.textContent=r.cancelled_date?'Cancelled':'Cancel';
+  cancelButton.title=r.cancelled_date?'Cancelled on '+fd(r.cancelled_date):'Cancel this record';
   document.getElementById('vTitle').textContent=r.Title||r.client||'Record #'+r.id;
   document.getElementById('vCreated').textContent=`Created by ${createdByName(r.createdby)||'—'} · Created date ${fd(r.createdat)||'—'}`;
   const sectors=shortSectors(r).join(', ')||'—';
@@ -3798,10 +3809,18 @@ function showView(r){
   ];
   document.getElementById('vGrid').innerHTML=flds.map(f=>`<div class="vf${f.full?' full':''}${f.span===2?' span-2':''}${f.c?' '+f.c:''}">${f.l?`<div class="vf-label">${f.l}</div>`:''}<div class="vf-val${f.html||f.v&&f.v!=='—'?'':' empty'}">${f.html||esc(f.v||'—')}</div></div>`).join('');
 }
-async function enterEditMode(){
+async function enterEditMode(cancelRecord=false){
   if(!curRec)return;
-  try{const rows=await sbGet('InsightsTracking?id=eq.'+curRec.id+'&limit=1');if(rows.length)curRec=rows[0];}catch(e){}
+  const id=curRec.id;
+  let fresh;
+  try{[fresh]=await sbGet('InsightsTracking?id=eq.'+id+'&limit=1');}catch(e){}
+  if(curRec?.id!==id)return;
+  if(fresh)curRec=fresh;
   fillForm(curRec); showEdit();
+  if(cancelRecord){
+    syncReportingFields('cancelled');
+    document.getElementById('f-cancelled-date').focus();
+  }
 }
 function cancelEdit(){
   curRec=null; isNew=false;
