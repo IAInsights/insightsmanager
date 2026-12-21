@@ -2423,7 +2423,7 @@ async function init(){
       startupGet('Operations contacts',()=>sbGet('Contacts_Operations?select=id,firstname,lastname,email,jobtitle,company&order=lastname,firstname')),
       startupGet('Retailers',()=>sbGet('retailers?select=id,retailer&order=id.asc')),
       startupGet('Contact retailer links',()=>sbGet('contact_retailers?select=contact_id,retailer_id&order=contact_id,retailer_id')),
-      startupGet('Insights Tracking records',()=>sbGetAll('InsightsTracking?select=*&order=startdate.desc.nullslast,createdat.desc'),{required:true}),
+      startupGet('Insights Tracking records',()=>loadTrackingRecords(),{required:true}),
     ]);
     allCo=co||[]; allCl=cl||[]; allBr=br||[]; allSt=st||[]; allCon=con||[]; allRT=orderedVisibleReportTypes(rt); allSectors=sec||[];
     allRetailers=retailers||[]; allContactRetailers=contactRetailers||[];
@@ -2932,7 +2932,6 @@ function renderDashboard(){
   const lastYear = thisYear - 1;
 
   const total     = allRecF.length;
-  const active    = allRecF.filter(isInRange).length;
   const sent      = allRecF.filter(r=>r.first_report_date).length;
   const review    = allRecF.filter(p2IsUnderReview).length;
   const cancelled = allRecF.filter(r=>r.cancelled_date).length;
@@ -2983,12 +2982,9 @@ function renderDashboard(){
   </div>`).join('') : '<div style="font-size:12px;color:var(--g400);padding:8px 0;">No report type data yet.</div>';
 
   // ─ Donut — scoped to ACTIVE NOW only ─
-  const activeNow   = allRecF.filter(r=>isInRange(r));
-  const activeTotal = activeNow.length;
-  const activeSent  = activeNow.filter(r=>r.first_report_date&&!r.cancelled_date).length;
+  const {rows:activeNow,total:activeTotal,sent:activeSent,rate:activeRate}=activeReportingStats(allRecF);
   const activeReview= activeNow.filter(p2IsUnderReview).length;
   const activeRest  = Math.max(0, activeTotal - activeSent - activeReview);
-  const activeRate  = activeTotal?Math.round(activeSent/activeTotal*100):0;
   const statusData=[
     {l:'Sent',       v:activeSent,  c:'#1e8e3e'},
     {l:'Under review',v:activeReview,c:'#b45309'},
@@ -3007,14 +3003,14 @@ function renderDashboard(){
     <!-- Stat cards: Active now | Conversion Active | Total Records | Conversion All -->
     <div class="stat-grid">
       <div class="stat-card" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6);border:none;">
-        <div class="sc-val" style="color:#fff;">${active}</div>
+        <div class="sc-val" style="color:#fff;">${activeTotal}</div>
         <div class="sc-lbl" style="color:rgba(255,255,255,.85);">Active Now</div>
-        <div class="sc-sub" style="color:rgba(255,255,255,.6);">in date range today</div>
+        <div class="sc-sub" style="color:rgba(255,255,255,.6);">BI Insights · BI Special · BA Insights</div>
       </div>
       <div class="stat-card" style="background:linear-gradient(135deg,#065f46,#10b981);border:none;">
-        <div class="sc-val" style="color:#fff;">${active?Math.round(allRecF.filter(r=>isInRange(r)&&r.first_report_date).length/active*100):0}%</div>
+        <div class="sc-val" style="color:#fff;">${activeRate}%</div>
         <div class="sc-lbl" style="color:rgba(255,255,255,.85);">Conversion — Active</div>
-        <div class="sc-sub" style="color:rgba(255,255,255,.6);">${allRecF.filter(r=>isInRange(r)&&r.first_report_date).length} of ${active} active sent</div>
+        <div class="sc-sub" style="color:rgba(255,255,255,.6);">${activeSent} of ${activeTotal} active sent</div>
       </div>
       <div class="stat-card" style="background:linear-gradient(135deg,#4c1d95,#7c3aed);border:none;">
         <div class="sc-val" style="color:#fff;">${total}</div>
@@ -3568,7 +3564,7 @@ async function saveRecord(asStandby=false){
       toast(asStandby?'Record saved as standby.':'Record updated!','success');
     }
     const savedId = isNew ? payload.id : parseInt(curRec.id);
-    const fresh=await sbGetAll('InsightsTracking?select=*&order=startdate.desc.nullslast,createdat.desc');
+    const fresh=await loadTrackingRecords();
     allRec=filtRec=fresh;
     missionIdsColumnReady=!allRec.length||Object.prototype.hasOwnProperty.call(allRec[0],'mission_ids');
     const saved=await sbGet('InsightsTracking?id=eq.'+savedId+'&limit=1');
@@ -3891,16 +3887,19 @@ async function refreshP2(){
   btn.style.opacity='1';
   toast('Data refreshed!','success');
 }
+function loadTrackingRecords(){
+  return sbGetAll('InsightsTracking?select=*&order=startdate.desc.nullslast,createdat.desc,id.asc');
+}
+
 async function loadP2(){
   try{
-    const rows=await sbGet('InsightsTracking?select=id,Title,client,brand,sapcode,store,brand_ids,store_ids,sector_ids,report_type_ids,client_fk,company_ids,startdate,enddate,comments,comments_status,powerbi_url,powerbi_title,first_report_date,email_sent_date,under_review_date,validated_date,validated_by,cancelled_date,not_sent_date,not_sent_reason&order=startdate.desc.nullslast');
+    const rows=await loadTrackingRecords();
     p2All=rows;
-    const refreshedById=new Map(rows.map(row=>[String(row.id),row]));
-    allRec=allRec.map(row=>refreshedById.has(String(row.id))?{...row,...refreshedById.get(String(row.id))}:row);
-    rows.forEach(row=>{if(!allRec.some(existing=>String(existing.id)===String(row.id)))allRec.push(row);});
+    allRec=rows.slice();
     filtRec=applyGlobalFilter(allRec);
     initGFOpts();
     applyP2Filter();
+    if(currentTab===0)renderDashboard();
   }catch(e){toast('P2 load error: '+e.message,'error');}
 }
 
@@ -3988,26 +3987,29 @@ function applyP2Filter(){
   setP2View(p2View2);
 }
 
+function activeReportingStats(records){
+  const rows=p2RowsForScope(records,'active');
+  const total=rows.length;
+  const sent=rows.filter(p2IsSent).length;
+  return {rows,total,sent,rate:total?Math.round(sent/total*100):0};
+}
+
 function renderP2Stats(all){
-  const activeNow=p2RowsForScope(all,'active');
-  const activeCount=activeNow.length;
+  const active=activeReportingStats(all);
   const none=p2RowsForScope(all,'none').length;
   const prog=p2RowsForScope(all,'progress').length;
   const rev=p2RowsForScope(all,'review').length;
   const sent=p2RowsForScope(all,'complete').length;
   const notsent=p2RowsForScope(all,'notsent').length;
-  const activeSent=activeNow.filter(p2IsSent).length;
-  const convBase=activeCount;
-  const conv=convBase?Math.round(activeSent/convBase*100):0;
   const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
   set('cnt-all',all.length);
-  set('cnt-active',  activeCount);
+  set('cnt-active',  active.total);
   set('cnt-none',    none);
   set('cnt-progress',prog);
   set('cnt-review',  rev);
   set('cnt-complete',sent);
   set('cnt-notsent', notsent);
-  set('cnt-conversion',`Sent ${activeSent} / Active campaigns ${convBase} (${conv}%)`);
+  set('cnt-conversion',`Sent ${active.sent} / Active campaigns ${active.total} (${active.rate}%)`);
 }
 
 function renderP2(){
@@ -5097,7 +5099,7 @@ async function refreshEntryForm(){
       sbGet('Contacts_Operations?select=id,firstname,lastname,email,jobtitle,company&order=lastname,firstname'),
       sbGet('retailers?select=id,retailer&order=id.asc'),
       sbGet('contact_retailers?select=contact_id,retailer_id&order=contact_id,retailer_id'),
-      sbGetAll('InsightsTracking?select=*&order=startdate.desc.nullslast,createdat.desc'),
+      loadTrackingRecords(),
     ]);
     allCo=co; allCl=cl; allBr=br; allSt=st; allCon=con; allRT=orderedVisibleReportTypes(rt); allSectors=sec;
     allRetailers=retailers||[]; allContactRetailers=contactRetailers||[];
