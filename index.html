@@ -810,9 +810,16 @@ window._authReady=restoreSupabaseSession();
 </style>
 
 <style>
-.detail-back{display:none}.ef-status.ready,.sbtn.review-history{background:#eaf0fb;color:#2C519B}
-.entry-report-heading{grid-column:1/-1;font-size:15px;color:var(--g900);margin:8px 0 0;padding-top:16px;border-top:1px solid var(--g200)}
-.entry-report-reason{grid-column:1/-1}.entry-report-reason[hidden]{display:none}
+.detail-back{display:none}.sbtn.review-history{background:#eaf0fb;color:#2C519B}
+.entry-report-heading{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px;color:var(--g900);margin:8px 0 0;padding-top:16px;border-top:1px solid var(--g200)}
+.report-actions{display:flex;flex-wrap:wrap;gap:5px}
+.report-actions button{border:1px solid var(--g300);border-radius:6px;padding:7px 10px;min-height:34px;font-family:inherit;font-size:12px;font-weight:600;color:var(--g700);background:white;cursor:pointer}
+.report-actions button[aria-pressed="true"]{border-color:var(--state-ink);background:var(--row-bg);color:var(--state-ink)}
+.report-actions button[aria-pressed="true"]::before{content:"";display:inline-block;width:9px;height:5px;margin:0 5px 3px 0;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.report-badge{display:inline-flex;align-items:center;border-radius:12px;padding:3px 9px;font:650 11px/1.35 system-ui;color:var(--state-ink);background:var(--row-bg)}
+.entry-form-grid .fg[hidden]{display:none}
+#f-review-date:disabled{opacity:1;background:var(--g100);color:var(--g600);cursor:default}
+#f-cancelled-date{max-width:29rem}
 #f-delivery-note{font-size:11px;color:var(--g600)}
 .p2-table{table-layout:fixed;font-size:12px;color:var(--g900)}
 .p2-table thead th{white-space:normal}
@@ -822,15 +829,18 @@ window._authReady=restoreSupabaseSession();
 .p2-item{--row-bg:white;--state-ink:var(--g600);line-height:1.45;overflow-wrap:anywhere}
 .p2-tone-sent{--row-bg:#eff8f1;--state-ink:#27663d}
 .p2-tone-not-sent{--row-bg:#fff0f0;--state-ink:#992f39}
+.ef-status.not-sent{background:#fff0f0;color:#992f39}
 .p2-tone-cancelled{--row-bg:#f0f1f3;--state-ink:#4c5561}
 .p2-tone-review{--row-bg:#fff8e2;--state-ink:#795308}
+.p2-tone-pending{--row-bg:#fff4db;--state-ink:#805400}
+.p2-tone-ready,.ef-status.ready,.sbtn.review-ready{--row-bg:#e5f5ed;--state-ink:#17643f}
+.ef-status.ready,.sbtn.review-ready{background:var(--row-bg);color:var(--state-ink)}
+.sbtn.review-ready .sbtn-lbl,.sbtn.review-ready .sbtn-date{color:var(--state-ink)}
 .p2-table tbody tr.p2-item,.p2-table tbody tr.p2-item td{background:var(--row-bg)}
 .p2-secondary,.p2-note strong{color:var(--g600);font-size:11px}
 .p2-state{display:inline-block;color:var(--state-ink);font-size:10px;font-weight:700}
 .p2-note strong{display:block}.p2-note div{white-space:pre-wrap}.p2-note+.p2-note{margin-top:5px}
-.p2-expand,.p2-edit{font:inherit;color:#2C519B;cursor:pointer;background:transparent}
-.p2-expand{border:0;font-weight:700;padding:3px}
-.p2-edit{display:inline-grid;place-items:center;border:1px solid var(--g300);background:white;border-radius:6px;width:30px;height:30px}
+.p2-edit{display:inline-grid;place-items:center;font:inherit;color:#2C519B;cursor:pointer;border:1px solid var(--g300);background:white;border-radius:6px;width:30px;height:30px}
 .p2-edit svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linejoin:round}
 .p2-edit:hover,.p2-edit:focus-visible{background:var(--blue-light)}
 .p2-table caption{text-align:left;padding:8px;font-weight:650;color:var(--g700)}
@@ -1289,18 +1299,21 @@ body{padding-left:var(--rail);height:100dvh}
           </div>
           <div class="fg entry-span-2"><label>Comments</label><textarea class="fi" id="f-comments" placeholder="Add comments…"></textarea></div>
 
-          <h2 class="entry-report-heading">Reporting &amp; Power BI</h2>
+          <h2 class="entry-report-heading">Reporting &amp; Power BI <span id="f-report-badge" class="report-badge" role="status"></span></h2>
           <div class="fg">
-            <label for="f-report-status">Reporting status</label>
-            <select class="fi" id="f-report-status" onchange="syncReportingFields()">
-              <option value="pending">Pending</option><option value="not-sent">Not sent</option>
-              <option value="sent">Report sent</option><option value="cancelled">Cancelled</option>
-            </select>
+            <label id="f-report-status-label">Reporting status</label>
+            <div class="report-actions" id="f-report-status" role="group" aria-labelledby="f-report-status-label">
+              <button type="button" class="p2-tone-not-sent" data-status="not-sent" aria-pressed="false" onclick="toggleReportingAction(this)">Not sent</button>
+              <button type="button" class="p2-tone-sent" data-status="sent" aria-pressed="false" onclick="toggleReportingAction(this)">Report sent</button>
+              <button type="button" class="p2-tone-cancelled" data-status="cancelled" aria-pressed="false" onclick="toggleReportingAction(this)">Cancelled</button>
+            </div>
             <small id="f-delivery-note" hidden></small>
           </div>
-          <div class="fg"><label for="f-review-date">Under review date</label><input class="fi" type="date" id="f-review-date"></div>
+          <div class="fg"><label for="f-review-date">Under review date</label><input class="fi" type="date" id="f-review-date" disabled title="Set in Status Updates"></div>
           <div class="fg"><label for="f-status-comment">Status comment</label><textarea class="fi" id="f-status-comment" rows="2"></textarea></div>
-          <div class="fg entry-report-reason" id="f-reason-wrap" hidden><label for="f-not-sent-reason">Not sent reason</label><input class="fi" id="f-not-sent-reason" type="text"></div>
+          <div class="fg" id="f-not-sent-date-wrap" hidden><label for="f-not-sent-date">Not sent date</label><input class="fi" type="date" id="f-not-sent-date" required></div>
+          <div class="fg entry-span-2" id="f-reason-wrap" hidden><label for="f-not-sent-reason">Not sent reason</label><input class="fi" id="f-not-sent-reason" type="text"></div>
+          <div class="fg full" id="f-cancelled-date-wrap" hidden><label for="f-cancelled-date">Cancellation date</label><input class="fi" type="date" id="f-cancelled-date"></div>
           <div class="fg"><label for="f-bi-name">Power BI report name</label><input class="fi" type="text" id="f-bi-name"></div>
           <div class="fg entry-span-2"><label for="f-bi-url">Power BI report URL</label><input class="fi" type="url" id="f-bi-url" placeholder="https://app.powerbi.com/…"></div>
 
@@ -2905,9 +2918,37 @@ function reportDisposition(record){
   if(record?.not_sent_date)return 'not-sent';
   return 'pending';
 }
-function syncReportingFields(){
-  const status=document.getElementById('f-report-status').value;
+function reportingStage(record,status=reportDisposition(record)){
+  if(status==='cancelled')return {label:'Cancelled',cls:'cancelled'};
+  if(status==='sent')return {label:'Report sent',cls:'sent'};
+  if(status==='not-sent')return {label:'Not sent',cls:'not-sent'};
+  if(record?.validated_date)return {label:'Ready to send',cls:'ready'};
+  if(record?.under_review_date)return {label:'Under review',cls:'review'};
+  return {label:'Pending',cls:'pending'};
+}
+function toggleReportingAction(button){
+  const group=button.parentElement;
+  const next=button.dataset.status;
+  const current=group.dataset.status;
+  if(next==='cancelled'&&next!==current)group.dataset.beforeCancel=current;
+  const status=next!==current?next:next==='cancelled'?group.dataset.beforeCancel:'pending';
+  syncReportingFields(status);
+}
+function syncReportingFields(status){
+  const group=document.getElementById('f-report-status');
+  group.dataset.status=status;
+  for(const button of group.querySelectorAll('button')){
+    const selected=button.dataset.status===status;
+    button.setAttribute('aria-pressed',String(selected));
+    button.title=selected?'Click again to clear this selection':button.textContent;
+  }
+  const stage=reportingStage(curRec,status);
+  const badge=document.getElementById('f-report-badge');
+  badge.className='report-badge p2-tone-'+stage.cls;
+  badge.textContent=(stage.cls==='pending'?'⚠ ':'')+stage.label;
   document.getElementById('f-reason-wrap').hidden=status!=='not-sent';
+  document.getElementById('f-not-sent-date-wrap').hidden=status!=='not-sent';
+  document.getElementById('f-cancelled-date-wrap').hidden=status!=='cancelled';
   const note=document.getElementById('f-delivery-note');
   const date=curRec?.email_sent_date;
   note.hidden=!date;
@@ -2916,16 +2957,18 @@ function syncReportingFields(){
     :'Email sent '+fd(date)):'';
 }
 function fillReportingFields(record={}){
-  document.getElementById('f-report-status').value=reportDisposition(record);
+  document.getElementById('f-report-status').dataset.beforeCancel=reportDisposition({...record,cancelled_date:null});
+  document.getElementById('f-cancelled-date').value=String(record.cancelled_date||todayISO).slice(0,10);
+  document.getElementById('f-not-sent-date').value=String(record.not_sent_date||todayISO).slice(0,10);
   document.getElementById('f-review-date').value=String(record.under_review_date||'').slice(0,10);
   document.getElementById('f-status-comment').value=record.comments_status||'';
   document.getElementById('f-not-sent-reason').value=record.not_sent_reason||'';
   document.getElementById('f-bi-name').value=record.powerbi_title||'';
   document.getElementById('f-bi-url').value=record.powerbi_url||'';
-  syncReportingFields();
+  syncReportingFields(reportDisposition(record));
 }
 function reportingChanges(record={}){
-  const status=document.getElementById('f-report-status').value;
+  const status=document.getElementById('f-report-status').dataset.status;
   const oldStatus=reportDisposition(record);
   const patch={};
   const reason=document.getElementById('f-not-sent-reason').value.trim();
@@ -2938,26 +2981,29 @@ function reportingChanges(record={}){
     document.getElementById('f-not-sent-reason').focus();
     throw new Error('Enter the reason the report was not sent.');
   }
-  if(status!==oldStatus){
-    // Cancellation suspends the campaign without erasing its reporting history.
-    if(status==='cancelled')patch.cancelled_date=todayISO;
-    else{
-      if(record.cancelled_date)patch.cancelled_date=null;
-      if(status==='sent'&&!p2IsSent(record))patch.first_report_date=todayISO;
-      if(status!=='sent'){
-        if(record.first_report_date)patch.first_report_date=null;
-        if(record.email_sent_date)patch.email_sent_date=null;
-      }
-      if(status==='not-sent'&&!record.not_sent_date)patch.not_sent_date=todayISO;
-      if(status!=='not-sent'&&record.not_sent_date){
-        patch.not_sent_date=null;
-        patch.not_sent_reason=null;
-      }
+  if(status==='cancelled'||status==='not-sent'){
+    const input=document.getElementById('f-'+status+'-date');
+    if(!input.value||!input.validity.valid){
+      input.focus();
+      throw new Error(status==='cancelled'?'Enter the cancellation date.':'Enter the not sent date.');
+    }
+    const field=status==='cancelled'?'cancelled_date':'not_sent_date';
+    if(input.value!==String(record[field]||'').slice(0,10))patch[field]=input.value;
+  }
+  // Cancellation suspends the campaign without erasing its reporting history.
+  if(status!==oldStatus&&status!=='cancelled'){
+    if(record.cancelled_date)patch.cancelled_date=null;
+    if(status==='sent'&&!p2IsSent(record))patch.first_report_date=todayISO;
+    if(status!=='sent'){
+      if(record.first_report_date)patch.first_report_date=null;
+      if(record.email_sent_date)patch.email_sent_date=null;
+    }
+    if(status!=='not-sent'&&record.not_sent_date){
+      patch.not_sent_date=null;
+      patch.not_sent_reason=null;
     }
   }
   if(status==='not-sent'&&reason!==String(record.not_sent_reason||'').trim())patch.not_sent_reason=reason||null;
-  const reviewDate=document.getElementById('f-review-date').value;
-  if(reviewDate!==String(record.under_review_date||'').slice(0,10))patch.under_review_date=reviewDate||null;
   for(const [field,value] of Object.entries({
     powerbi_url:url,powerbi_title:document.getElementById('f-bi-name').value,
     comments_status:document.getElementById('f-status-comment').value
@@ -3587,10 +3633,8 @@ function isOperationalReportRecord(record){
   return efAllowedReportTypes(record).length>0;
 }
 function efRecordStatus(record,scope='active'){
-  if(record.cancelled_date)return{label:'Cancelled',cls:'cancelled'};
-  if(p2IsSent(record))return{label:'Report sent',cls:'sent'};
-  if(record.validated_date)return{label:'Ready to send',cls:'ready'};
-  if(p2IsUnderReview(record))return{label:'Under review',cls:'review'};
+  const stage=reportingStage(record);
+  if(stage.cls!=='pending')return stage;
   if(!missionIdsForRecord(record).length)return{label:'Provisional',cls:'provisional'};
   if(scope==='upcoming')return{label:'Planned',cls:'planned'};
   if(scope==='past')return{label:'Ended',cls:'ended'};
@@ -4279,7 +4323,6 @@ function renderP2Stats(all){
   set('cnt-conversion',`Sent ${active.sent} / Active campaigns ${active.total} (${active.rate}%)`);
 }
 
-let p2ShowSent=false;
 function renderP2(){
   const tbody=document.getElementById('p2body');
   const cnt=document.getElementById('p2ActiveCount');
@@ -4302,14 +4345,7 @@ function renderP2(){
   const cancelled = p2Filt.filter(r=>!!r.cancelled_date);
   let h='';
   const sec=(rows,label,cls='')=>{if(!rows.length)return;h+=`<tr class="sec-row ${cls}"><td colspan="8">${label} (${rows.length})</td></tr>`;h+=rows.map(p2Row).join('');};
-  if(p2Filter==='active'){
-    sec(active.filter(r=>!p2IsSent(r)),`Awaiting first send · ${fdToday()}`,'act');
-    const sent=active.filter(p2IsSent);
-    if(sent.length){
-      h+=`<tr class="sec-row"><td colspan="8"><button type="button" class="p2-expand" aria-expanded="${p2ShowSent}" onclick="p2ShowSent=!p2ShowSent;renderP2();document.querySelector('.p2-expand')?.focus()">${p2ShowSent?'▾':'▸'} Report sent (${sent.length})</button></td></tr>`;
-      if(p2ShowSent)h+=sent.map(p2Row).join('');
-    }
-  }else sec(active,`Active now — today is ${fdToday()}`,'act');
+  sec(active,'Active now','act');
   sec(otherActive,'Other active report types');
   sec(future,'Coming soon');
   sec(noStatus,'No status yet');
@@ -4346,8 +4382,8 @@ function renderP2Future(){
 
 function p2Row(r){
   const id=Number(r.id);
-  const disposition=reportDisposition(r);
-  const status=disposition==='not-sent'?{label:'Not sent',cls:'not-sent'}:efRecordStatus(r,r.startdate>todayISO?'upcoming':'active');
+  const status=efRecordStatus(r,r.startdate>todayISO?'upcoming':'active');
+  const statusDate=status.cls==='cancelled'?r.cancelled_date:status.cls==='not-sent'?r.not_sent_date:null;
   const title=r.Title||shortClient(r)||'Record #'+id;
   const clientBrand=[shortClient(r),shortBrands(r).join(', ')||r.brand].filter(Boolean).join(' · ');
   const url=safeHttpUrl(r.powerbi_url);
@@ -4364,15 +4400,16 @@ function p2Row(r){
   }
   const reviewed=r.under_review_date;
   const historical=reviewed&&!p2IsUnderReview(r);
-  const stage=historical?(r.validated_date&&!p2IsSent(r)&&!r.cancelled_date?'Ready to send':'Reviewed'):reviewed?'Under review':'Set review';
+  const stage=historical?(status.cls==='ready'?'Ready to send':'Reviewed'):reviewed?'Under review':'Set review';
+  const reviewClass=historical?(status.cls==='ready'?'review-ready':'review-history'):reviewed?'s-review':'';
   return `<tr class="p2-item p2-tone-${status.cls}" ondblclick="if(!event.target.closest('a,button'))loadRec(${id},true)">
-    <td><div class="rec-title">${esc(title)}</div><div class="p2-secondary">${esc(clientBrand)}</div><span class="p2-state">${status.label}</span></td>
+    <td><div class="rec-title">${esc(title)}</div><div class="p2-secondary">${esc(clientBrand)}</div><span class="p2-state">${status.label}${statusDate?' · '+esc(fd(statusDate)):''}</span></td>
     <td>${sapCodeLink(r.sapcode)}<div class="p2-secondary">Mission ${missionLinksForRecord(r)}</div></td>
     <td>${esc(fd(r.startdate)||'—')}<div>to ${esc(fd(r.enddate)||'—')}</div><small class="p2-secondary">${remaining}</small></td>
     <td>${esc(shortSectors(r).join(', ')||'—')}<div class="p2-secondary">${esc(shortStores(r).join(', ')||'—')}</div></td>
     <td>${esc(types)}<div>${report}</div></td>
     <td>${comments||'—'}</td>
-    <td><button type="button" class="sbtn ${historical?'review-history':reviewed?'s-review':''}" onclick="toggleReviewDate(${id},${!!reviewed})" title="${reviewed?'Clear review date':'Set review date to today'}"><span class="sbtn-lbl">${stage}</span>${reviewed?`<span class="sbtn-date">${esc(fd(reviewed))}</span>`:''}</button></td>
+    <td><button type="button" class="sbtn ${reviewClass}" onclick="toggleReviewDate(${id},${!!reviewed})" title="${reviewed?'Clear review date':'Set review date to today'}"><span class="sbtn-lbl">${stage}</span>${reviewed?`<span class="sbtn-date">${esc(fd(reviewed))}</span>`:''}</button></td>
     <td><button class="p2-edit" type="button" onclick="loadRec(${id},true)" aria-label="Edit ${esc(title)}" title="Edit record"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg></button></td>
   </tr>`;
 }
