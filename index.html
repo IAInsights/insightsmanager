@@ -851,12 +851,16 @@ window._authReady=restoreSupabaseSession();
 .p2-tone-ready,.ef-status.ready,.sbtn.review-ready{--row-bg:#fff;--state-ink:#17643f}
 .ef-status.ready,.sbtn.review-ready{background:var(--row-bg);color:var(--state-ink)}
 .sbtn.review-ready .sbtn-lbl{color:var(--state-ink)}
-.p2-table tbody tr.p2-item,.p2-table tbody tr.p2-item td{background:var(--row-bg)}
+.p2-item.p2-tone-ready{--row-bg:#e1f5e9}
+.p2-item.p2-tone-active,.p2-item.p2-tone-planned{--row-bg:var(--blue-light);--state-ink:var(--blue)}
+.p2-item.p2-tone-provisional{--row-bg:#fff1c7;--state-ink:#795308}
+.p2-item.p2-tone-ended{--row-bg:var(--g100)}
+.p2-table tbody tr.p2-item,.p2-table tbody tr.p2-item td{background:white}
 #page2{--campaign-divider:#a8b4c0}
 @media(min-width:761px){.p2-table tbody tr.p2-item:not(:last-child)>td{border-bottom:1px solid var(--campaign-divider)}}
 @media(max-width:760px){#page2 .p2-table tbody tr.p2-item{border-color:var(--campaign-divider)}}
 .p2-secondary,.p2-note strong{color:var(--g600);font-size:11px}
-.p2-state{display:inline-block;color:var(--state-ink);font-size:10px;font-weight:700}
+.p2-state{display:inline-block;width:fit-content;max-width:100%;padding:2px 7px;border-radius:12px;background:var(--row-bg);color:var(--state-ink);font-size:10px;font-weight:700}
 .p2-note strong{display:block}.p2-note div{white-space:pre-wrap}.p2-note+.p2-note{margin-top:5px}
 .p2-edit{display:inline-grid;place-items:center;font:inherit;color:#2C519B;cursor:pointer;border:1px solid var(--g300);background:white;border-radius:6px;width:30px;height:30px}
 .p2-edit svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linejoin:round}
@@ -4828,20 +4832,19 @@ function renderWorkflowLayout(body,rows,page){
       <td>${pbi?`<a class="cc-pbi" href="${esc(pbi)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(pbiName)}</a>`:`<span class="wf-meta">${esc(pbiName)}</span>`}</td>
     </tr>`;
     return `<tr class="wf-row${rowSelected?' selected':''}" onclick="selectWorkflowRecord(${page},${record.id})">
-      <td><span class="wf-status ${statusClass}">${status}</span></td>
       <td><div class="wf-name">${esc(record.Title||shortBrands(record).join(', ')||'Untitled report')}</div><div class="wf-meta">SAP ${sapCodeLink(record.sapcode)} · Mission ${missionLinksForRecord(record)}</div></td>
       <td><div class="wf-name" title="${esc(client)}">${esc(client)}</div></td>
       <td>${esc(shortSectors(record).join(', ')||'—')}</td>
       <td><div>${fd(record.startdate)||'—'}</div><div class="wf-meta">to ${fd(record.enddate)||'—'}</div></td>
       ${showCompliance?`<td>${workflowCompliance(record)}</td>`:''}
-      <td>${workflowSpecial(record)}</td>
       <td><span class="wf-meta">${esc(reportTypes)}</span></td>
+      <td><span class="wf-status ${statusClass}">${status}</span></td>
       <td>${pbi?`<a class="cc-pbi" href="${esc(pbi)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(pbiName)}</a>`:`<span class="wf-meta">${esc(pbiName)}</span>`}</td>
     </tr>`;
   }).join('');
   body.innerHTML=`<div class="wf-layout"><div class="wf-list"><table class="wf-table">
-    <colgroup>${page===4?'<col style="width:225px"><col style="width:145px"><col style="width:90px"><col style="width:120px"><col style="width:115px"><col style="width:78px"><col style="width:145px">':'<col style="width:78px"><col style="width:205px"><col style="width:135px"><col style="width:90px"><col style="width:120px"><col style="width:85px"><col style="width:80px"><col style="width:115px"><col style="width:145px">'}</colgroup>
-    <thead><tr>${page===4?'<th>Report / SAP / Mission</th><th style="text-align:center">Client / Brand</th><th>Sector</th><th>Operation dates</th><th>Report Type</th><th>Status</th>':'<th>Status</th><th>Report / SAP / Mission</th><th>Client</th><th>Sector</th><th>Operation dates</th><th>Compliance</th><th>Special</th><th>Report Type</th>'}<th>Power BI</th></tr></thead>
+    <colgroup>${page===4?'<col style="width:225px"><col style="width:145px"><col style="width:90px"><col style="width:120px"><col style="width:115px"><col style="width:78px"><col style="width:145px">':'<col style="width:205px"><col style="width:135px"><col style="width:90px"><col style="width:120px"><col style="width:85px"><col style="width:115px"><col style="width:78px"><col style="width:145px">'}</colgroup>
+    <thead><tr>${page===4?'<th>Report / SAP / Mission</th><th style="text-align:center">Client / Brand</th><th>Sector</th><th>Operation dates</th>':'<th>Report / SAP / Mission</th><th>Client</th><th>Sector</th><th>Operation dates</th><th>Compliance</th>'}<th>Report Type</th><th>Status</th><th>Power BI</th></tr></thead>
     <tbody>${tableRows}</tbody></table></div><aside class="wf-detail"><button class="detail-back" type="button" onclick="returnToQueue()">← Back to list</button>${workflowDetail(selected,page)}</aside></div>`;
 }
 
