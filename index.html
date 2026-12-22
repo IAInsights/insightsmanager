@@ -4822,10 +4822,9 @@ function renderWorkflowLayout(body,rows,page){
       <td><div class="wf-name">${esc(record.Title||brand||'Untitled report')}</div><div class="wf-meta">SAP ${sapCodeLink(record.sapcode)} · Mission ${missionLinksForRecord(record)}</div></td>
       <td class="wf-client-brand"><div class="wf-client" title="${esc(client)}">${esc(client)}</div><div class="wf-brand">${esc(brand)}</div></td>
       <td>${esc(shortSectors(record).join(', ')||'—')}</td>
-      <td><span class="wf-status ${statusClass}">${status}</span></td>
       <td><div>${fd(record.startdate)||'—'}</div><div class="wf-meta">to ${fd(record.enddate)||'—'}</div></td>
-      <td>${workflowSpecial(record)}</td>
       <td><span class="wf-meta">${esc(reportTypes)}</span></td>
+      <td><span class="wf-status ${statusClass}">${status}</span></td>
       <td>${pbi?`<a class="cc-pbi" href="${esc(pbi)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(pbiName)}</a>`:`<span class="wf-meta">${esc(pbiName)}</span>`}</td>
     </tr>`;
     return `<tr class="wf-row${rowSelected?' selected':''}" onclick="selectWorkflowRecord(${page},${record.id})">
@@ -4841,8 +4840,8 @@ function renderWorkflowLayout(body,rows,page){
     </tr>`;
   }).join('');
   body.innerHTML=`<div class="wf-layout"><div class="wf-list"><table class="wf-table">
-    <colgroup>${page===4?'<col style="width:225px"><col style="width:145px"><col style="width:90px"><col style="width:78px"><col style="width:120px"><col style="width:80px"><col style="width:115px"><col style="width:145px">':'<col style="width:78px"><col style="width:205px"><col style="width:135px"><col style="width:90px"><col style="width:120px"><col style="width:85px"><col style="width:80px"><col style="width:115px"><col style="width:145px">'}</colgroup>
-    <thead><tr>${page===4?'<th>Report / SAP / Mission</th><th style="text-align:center">Client / Brand</th><th>Sector</th><th>Status</th>':'<th>Status</th><th>Report / SAP / Mission</th><th>Client</th><th>Sector</th>'}<th>Operation dates</th>${showCompliance?'<th>Compliance</th>':''}<th>Special</th><th>Report Type</th><th>Power BI</th></tr></thead>
+    <colgroup>${page===4?'<col style="width:225px"><col style="width:145px"><col style="width:90px"><col style="width:120px"><col style="width:115px"><col style="width:78px"><col style="width:145px">':'<col style="width:78px"><col style="width:205px"><col style="width:135px"><col style="width:90px"><col style="width:120px"><col style="width:85px"><col style="width:80px"><col style="width:115px"><col style="width:145px">'}</colgroup>
+    <thead><tr>${page===4?'<th>Report / SAP / Mission</th><th style="text-align:center">Client / Brand</th><th>Sector</th><th>Operation dates</th><th>Report Type</th><th>Status</th>':'<th>Status</th><th>Report / SAP / Mission</th><th>Client</th><th>Sector</th><th>Operation dates</th><th>Compliance</th><th>Special</th><th>Report Type</th>'}<th>Power BI</th></tr></thead>
     <tbody>${tableRows}</tbody></table></div><aside class="wf-detail"><button class="detail-back" type="button" onclick="returnToQueue()">← Back to list</button>${workflowDetail(selected,page)}</aside></div>`;
 }
 
