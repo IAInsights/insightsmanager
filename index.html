@@ -851,16 +851,16 @@ window._authReady=restoreSupabaseSession();
 .p2-tone-ready,.ef-status.ready,.sbtn.review-ready{--row-bg:#fff;--state-ink:#17643f}
 .ef-status.ready,.sbtn.review-ready{background:var(--row-bg);color:var(--state-ink)}
 .sbtn.review-ready .sbtn-lbl{color:var(--state-ink)}
-.p2-item.p2-tone-ready{--row-bg:#e1f5e9}
-.p2-item.p2-tone-active,.p2-item.p2-tone-planned{--row-bg:var(--blue-light);--state-ink:var(--blue)}
-.p2-item.p2-tone-provisional{--row-bg:#fff1c7;--state-ink:#795308}
-.p2-item.p2-tone-ended{--row-bg:var(--g100)}
-.p2-table tbody tr.p2-item,.p2-table tbody tr.p2-item td{background:white}
+.p2-item.p2-tone-ready{--badge-bg:#e1f5e9}
+.p2-item.p2-tone-active,.p2-item.p2-tone-planned{--badge-bg:var(--blue-light);--state-ink:var(--blue)}
+.p2-item.p2-tone-provisional{--badge-bg:#fff1c7;--state-ink:#795308}
+.p2-item.p2-tone-ended{--badge-bg:var(--g100)}
+.p2-table tbody tr.p2-item,.p2-table tbody tr.p2-item td{background:var(--row-bg)}
 #page2{--campaign-divider:#a8b4c0}
 @media(min-width:761px){.p2-table tbody tr.p2-item:not(:last-child)>td{border-bottom:1px solid var(--campaign-divider)}}
 @media(max-width:760px){#page2 .p2-table tbody tr.p2-item{border-color:var(--campaign-divider)}}
 .p2-secondary,.p2-note strong{color:var(--g600);font-size:11px}
-.p2-state{display:inline-block;width:fit-content;max-width:100%;padding:2px 7px;border-radius:12px;background:var(--row-bg);color:var(--state-ink);font-size:10px;font-weight:700}
+.p2-state{display:inline-block;width:fit-content;max-width:100%;padding:2px 7px;border-radius:12px;background:var(--badge-bg,color-mix(in srgb,var(--row-bg) 86%,var(--state-ink)));color:var(--state-ink);font-size:10px;font-weight:700}
 .p2-note strong{display:block}.p2-note div{white-space:pre-wrap}.p2-note+.p2-note{margin-top:5px}
 .p2-edit{display:inline-grid;place-items:center;font:inherit;color:#2C519B;cursor:pointer;border:1px solid var(--g300);background:white;border-radius:6px;width:30px;height:30px}
 .p2-edit svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linejoin:round}
