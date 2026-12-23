@@ -2841,7 +2841,7 @@ async function loadMissionSuggestions(){
   root.innerHTML='<div class="mission-suggestion-empty">Checking the schedule for matching Mission IDs…</div>';
   try{
     const fields='mission_id,campaign_id,campaign_name,campaign_sapcode,campaign_active,brand,client,pos,store_code,day';
-    const rows=await sbGetAll(`GI_ScheduleV2?select=${fields}&campaign_sapcode=ilike.${encodeURIComponent(sap)}&mission_id=not.is.null&order=day.asc`);
+    const rows=await sbGetAll(`manager_v3_missions?select=${fields}&campaign_sapcode=ilike.${encodeURIComponent(sap)}&mission_id=not.is.null&order=day.asc,timeslot_id.asc`);
     if(requestId!==missionSuggestionRequest)return;
     const grouped=new Map();
     rows.forEach(row=>{
@@ -4590,7 +4590,7 @@ async function applyReportingCompliance(records,{autoConfirm=false,asOfDate=''}=
   }
   try{
     const [scheduleRows,questionnaireRows,clubAvoltaRows]=await Promise.all([
-      sbGetAll(`GI_ScheduleV2?select=day,promoter_id,promoter_fullname,store_code,pos,pos_id,brand,gi_brand_id,client,role,mission_id,campaign_name,campaign_sapcode,timeslot_status&day=gte.${from}&day=lte.${to}&promoter_status=neq.Pending&brand=not.ilike.*JTI*&client=neq.${encodeURIComponent('GLOBE TRAVEL RETAIL')}&pos=neq.${encodeURIComponent('TOURNEE TERRAIN')}&campaign_name=not.ilike.*FIELD SUPERVISOR*&or=(timeslot_status.is.null,timeslot_status.neq.Annulé)&order=day.desc`),
+      sbGetAll(`manager_v3_reporting_schedule?select=day,promoter_id,promoter_fullname,store_code,pos,pos_id,brand,gi_brand_id,client,role,mission_id,campaign_name,campaign_sapcode,timeslot_status&day=gte.${from}&day=lte.${to}&promoter_status=neq.Pending&brand=not.ilike.*JTI*&client=neq.${encodeURIComponent('GLOBE TRAVEL RETAIL')}&pos=neq.${encodeURIComponent('TOURNEE TERRAIN')}&campaign_name=not.ilike.*FIELD SUPERVISOR*&or=(timeslot_status.is.null,timeslot_status.neq.Annulé)&order=day.desc,timeslot_id.asc`),
       sbGetAll(`legacy_questionnaire?select=Date,Promoter,Promoterid,Store,Storeid,Brand,Brandid&Date=gte.${from}&Date=lte.${to}`),
       rcLoadClubAvoltaSubmissions(from,to).catch(error=>{console.warn('ClubAvolta submissions unavailable:',error);return null;})
     ]);
@@ -7785,7 +7785,7 @@ async function rc_loadLegacy(){
 
   try{
     const [schedRows,trackingRows,reportTypeRows] = await Promise.all([
-      sbGetAll(`GI_ScheduleV2?select=day,promoter_id,promoter_fullname,store_code,pos,pos_id,agency,brand,gi_brand_id,client,role,mission_id,campaign_name,campaign_sapcode,synced_at&day=gte.${from}&day=lte.${to}&promoter_status=neq.Pending&brand=not.ilike.*JTI*&client=neq.${encodeURIComponent('GLOBE TRAVEL RETAIL')}&pos=neq.${encodeURIComponent('TOURNEE TERRAIN')}&campaign_name=not.ilike.*FIELD SUPERVISOR*&order=day.desc,promoter_fullname.asc`),
+      sbGetAll(`manager_v3_reporting_schedule?select=day,promoter_id,promoter_fullname,store_code,pos,pos_id,agency,brand,gi_brand_id,client,role,mission_id,campaign_name,campaign_sapcode,synced_at&day=gte.${from}&day=lte.${to}&promoter_status=neq.Pending&brand=not.ilike.*JTI*&client=neq.${encodeURIComponent('GLOBE TRAVEL RETAIL')}&pos=neq.${encodeURIComponent('TOURNEE TERRAIN')}&campaign_name=not.ilike.*FIELD SUPERVISOR*&order=day.desc,promoter_fullname.asc,timeslot_id.asc`),
       sbGetAll(`InsightsTracking?select=id,Title,client,brand,sapcode,mission_id,store,brand_ids,store_ids,client_fk,report_type_ids,startdate,enddate,createdat,first_report_date,under_review_date,cancelled_date,not_sent_date&enddate=gte.${RC_MIN_DATE}`),
       sbGet('report_types?select=id,type,visible&visible=eq.true&order=type'),
     ]);
@@ -7897,7 +7897,7 @@ async function rc_loadLegacy(){
     document.getElementById('rc_subline_text').textContent =
       `${total} shifts \u00b7 ${reported} reported \u00b7 ${rc_trackingSummary.linked} linked \u00b7 ${rc_trackingSummary.excluded} excluded \u00b7 ${from} \u2192 ${to}`;
     document.getElementById('rc_sync_badge').innerHTML = lastSynced
-      ? `<span style="background:var(--green-light);color:var(--green);padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:600;">\ud83d\udd04 Azure sync ${rc_timeAgo(lastSynced)}</span>`
+      ? `<span style="background:var(--green-light);color:var(--green);padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:600;">\ud83d\udd04 V3 sync ${rc_timeAgo(lastSynced)}</span>`
       : '';
 
   } catch(e){
@@ -7949,7 +7949,7 @@ async function rc_load(){
 
   try{
     const [schedRows,trackingRows,reportTypeRows,storesWithSector] = await Promise.all([
-      sbGetAll(`GI_ScheduleV2?select=day,promoter_id,promoter_fullname,store_code,pos,pos_id,agency,brand,gi_brand_id,client,role,mission_id,campaign_name,campaign_sapcode,timeslot_status,synced_at&day=gte.${from}&day=lte.${to}${selectedScheduleFilter}&promoter_status=neq.Pending&brand=not.ilike.*JTI*&client=neq.${encodeURIComponent('GLOBE TRAVEL RETAIL')}&pos=neq.${encodeURIComponent('TOURNEE TERRAIN')}&campaign_name=not.ilike.*FIELD SUPERVISOR*&or=(timeslot_status.is.null,timeslot_status.neq.Annulé)&order=day.desc,promoter_fullname.asc`,1000,{signal}),
+      sbGetAll(`manager_v3_reporting_schedule?select=day,promoter_id,promoter_fullname,store_code,pos,pos_id,agency,brand,gi_brand_id,client,role,mission_id,campaign_name,campaign_sapcode,timeslot_status,synced_at&day=gte.${from}&day=lte.${to}${selectedScheduleFilter}&promoter_status=neq.Pending&brand=not.ilike.*JTI*&client=neq.${encodeURIComponent('GLOBE TRAVEL RETAIL')}&pos=neq.${encodeURIComponent('TOURNEE TERRAIN')}&campaign_name=not.ilike.*FIELD SUPERVISOR*&or=(timeslot_status.is.null,timeslot_status.neq.Annulé)&order=day.desc,promoter_fullname.asc,timeslot_id.asc`,1000,{signal}),
       sbGetAll(`InsightsTracking?select=*&startdate=not.is.null&startdate=lte.${to}&enddate=gte.${from}`,1000,{signal}),
       sbGet('report_types?select=id,type,visible&visible=eq.true&order=type',{signal}),
       sbGetAll('GI_stores?select=id,store,Sector_id&order=id',1000,{signal}),
@@ -8122,7 +8122,7 @@ async function rc_load(){
     rc_forceAllFilters=false;
     rc_render();
     document.getElementById('rc_sync_badge').innerHTML=lastSynced
-      ?`<span class="rc-sync-pill">↻ ${rc_timeAgo(lastSynced)}</span>`:'';
+      ?`<span class="rc-sync-pill">↻ V3 sync ${rc_timeAgo(lastSynced)}</span>`:'';
   }catch(error){
     if(error?.name==='AbortError'||requestId!==rc_loadRequest)return;
     document.getElementById('rc_area').innerHTML=`<div style="padding:48px;text-align:center;color:var(--red);">Error: ${esc(error.message)}</div>`;
