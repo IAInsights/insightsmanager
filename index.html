@@ -5298,7 +5298,7 @@ function deliveryRecord(id,scope,action){
   if(!record)return;
   const sent=closing?record.final_delivered_report:record.email_sent_date||record.first_report_date;
   if(action==='undo')return sent?record:null;
-  const ready=closing?record.reporting_compliant&&record.kpis_ok&&record.global_feedback_received&&ccClientEmails(record).length:record.validated_date;
+  const ready=closing?record.reporting_compliant&&record.global_feedback_received&&ccClientEmails(record).length:record.validated_date;
   return ready&&!sent?record:null;
 }
 
@@ -6993,8 +6993,8 @@ function items_showToast(message,type='success'){
 // ═══════════════════════════════════════════════════════════
 let cc_rows=[],cc_sentRows=[],cc_selectedId=null,cc_schemaReady=true;
 let cc_selectedSectors=new Set(),cc_availableSectors=[];
-const ccSelect='id,Title,client,brand,sapcode,mission_id,mission_ids,store,brand_ids,store_ids,sector_ids,client_fk,company_ids,report_type_ids,account_manager_id,startdate,enddate,powerbi_url,powerbi_title,contactName_Email,reporting_compliant,kpis_ok,global_feedback_received,final_delivered_report,first_report_date,email_sent_date,cancelled_date,not_sent_date';
-const ccStatusSelect='id,Title,client,brand,sapcode,mission_id,store,brand_ids,store_ids,sector_ids,client_fk,company_ids,report_type_ids,account_manager_id,startdate,enddate,powerbi_url,powerbi_title,contactName_Email,reporting_compliant,kpis_ok,global_feedback_received,final_delivered_report,first_report_date,email_sent_date,cancelled_date,not_sent_date';
+const ccSelect='id,Title,client,brand,sapcode,mission_id,mission_ids,store,brand_ids,store_ids,sector_ids,client_fk,company_ids,report_type_ids,account_manager_id,startdate,enddate,powerbi_url,powerbi_title,contactName_Email,reporting_compliant,global_feedback_received,final_delivered_report,first_report_date,email_sent_date,cancelled_date,not_sent_date';
+const ccStatusSelect='id,Title,client,brand,sapcode,mission_id,store,brand_ids,store_ids,sector_ids,client_fk,company_ids,report_type_ids,account_manager_id,startdate,enddate,powerbi_url,powerbi_title,contactName_Email,reporting_compliant,global_feedback_received,final_delivered_report,first_report_date,email_sent_date,cancelled_date,not_sent_date';
 const ccFallbackSelect='id,Title,client,brand,sapcode,mission_id,store,brand_ids,store_ids,sector_ids,client_fk,company_ids,report_type_ids,account_manager_id,startdate,enddate,powerbi_url,powerbi_title,contactName_Email,final_delivered_report,first_report_date,email_sent_date,cancelled_date,not_sent_date';
 let cc_dashboardFilters=null;
 const ccCountdownLabel=enddate=>{
@@ -7057,7 +7057,7 @@ function cc_load(){
   cc_refreshEdits=new Map();
   const pending=cc_fetchRecords(pendingQuery).then(async({rows,hasChecklist})=>{
     cc_schemaReady=hasChecklist;
-    if(!hasChecklist)rows.forEach(record=>{record.reporting_compliant=false;record.kpis_ok=false;record.global_feedback_received=false;});
+    if(!hasChecklist)rows.forEach(record=>{record.reporting_compliant=false;record.global_feedback_received=false;});
     for(const row of rows)Object.assign(row,cc_refreshEdits.get(String(row.id)));
     cc_rows=rows.filter(isPendingClosingReport);
     for(const edit of cc_refreshEdits.values()){
@@ -7210,12 +7210,11 @@ function cc_exportExcel(){
     'Start Date':record.startdate||'',
     'End Date':record.enddate||'',
     'Global Feedback':record.global_feedback_received?'Received':'Missing',
-    'KPIs':record.kpis_ok?'OK':'Missing',
     'Compliance %':Number.isFinite(record.reporting_compliance_pct)?record.reporting_compliance_pct+'%':'—',
     'Mission ID':missionIdsForRecord(record).join(', ')||'—'
   }));
   const sheet=XLSX.utils.json_to_sheet(sheetData);
-  sheet['!cols']=[{wch:9},{wch:48},{wch:25},{wch:30},{wch:14},{wch:14},{wch:20},{wch:14},{wch:16},{wch:24}];
+  sheet['!cols']=[{wch:9},{wch:48},{wch:25},{wch:30},{wch:14},{wch:14},{wch:20},{wch:16},{wch:24}];
   sheet['!autofilter']={ref:sheet['!ref']};
   const book=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(book,sheet,'Closing Check');
@@ -7264,9 +7263,9 @@ function cc_render(){
 }
 function cc_renderDetail(record){
   const detail=document.getElementById('cc-detail');if(!detail||!record)return;
-  const allReady=!!(record.reporting_compliant&&record.kpis_ok&&record.global_feedback_received);
+  const allReady=!!(record.reporting_compliant&&record.global_feedback_received);
   const emails=ccClientEmails(record),manager=ccManager(record);
-  const missing=[!record.reporting_compliant?'reporting compliance':'',!record.kpis_ok?'KPI confirmation':'',!record.global_feedback_received?'global feedback':''].filter(Boolean);
+  const missing=[!record.reporting_compliant?'reporting compliance':'',!record.global_feedback_received?'global feedback':''].filter(Boolean);
   const absent=Number(record.reporting_compliance_absent)||0,backup=Number(record.reporting_compliance_backup)||0;
   const complianceHelp=Number.isFinite(record.reporting_compliance_pct)?`${record.reporting_compliance_pct}% · ${record.reporting_compliance_reported}/${record.reporting_compliance_total} reportable shifts · Absent: ${absent}${backup?` · Absent with backup: ${backup}`:''}${record.reporting_compliance_pct>=75?' · auto-confirmed at 75%+':' · manual override available'}`:cc_calculating&&record.startdate&&record.enddate?'Calculating…':'Compliance unavailable · manual override available';
   const sentDate=record.final_delivered_report;
@@ -7276,7 +7275,7 @@ function cc_renderDetail(record){
       ?`<button class="cc-email" type="button" onclick="askDelivery(${record.id},'closing','open')">Open email &amp; mark feedback delivered</button>
         <button class="btn-copy-html" type="button" onclick="askDelivery(${record.id},'closing','copy')">Copy HTML email</button>`
       :`<span class="cc-email disabled">${emails.length?'Open client email':'No client email linked'}</span>`;
-  detail.innerHTML=`<button class="detail-back" type="button" onclick="returnToQueue()">← Back to list</button><div class="cc-detail-head"><div class="cc-eyebrow">Final client check · ${ccCountdownLabel(record.enddate)}</div><div class="cc-detail-title">${esc(record.Title||'Untitled animation')}</div><div class="cc-detail-sub">Mission ${missionLinksForRecord(record)} · SAP ${sapCodeLink(record.sapcode)} · ${esc(shortReportTypes(record).join(', ')||'No report type')}</div><div class="cc-date-range"><strong>Operation date range</strong>${fd(record.startdate)||'—'} → ${fd(record.enddate)||'—'}</div></div><div class="cc-detail-body"><div class="cc-section"><div class="cc-section-title">Insights Manager</div><div class="cc-check-label">${esc(manager.name)}</div>${manager.email?`<div class="cc-check-help">${esc(manager.email)}</div>`:''}</div><div class="cc-section"><div class="cc-section-title">Final requirements</div>${cc_checkHtml(!!record.reporting_compliant,'Reporting compliance (75% minimum)',complianceHelp,'reporting_compliant',record.id)}${cc_checkHtml(!!record.kpis_ok,'KPIs checked','Select when results and data quality are confirmed','kpis_ok',record.id)}${cc_checkHtml(!!record.global_feedback_received,'Global feedback received','Select when final feedback is confirmed','global_feedback_received',record.id)}</div><div class="cc-section"><div class="cc-section-title">Power BI</div>${safeHttpUrl(record.powerbi_url)?`<a class="cc-pbi" style="width:100%;justify-content:center;padding:7px" href="${esc(safeHttpUrl(record.powerbi_url))}" target="_blank" rel="noopener noreferrer">${esc(record.powerbi_title||'Open Power BI report')}</a>`:'<div class="cc-meta">No Power BI link set.</div>'}</div></div><div class="cc-detail-foot"><div class="cc-ready-note" style="color:${allReady?'var(--green)':'var(--amber)'}">${allReady?'All requirements met · client email is ready':`Waiting for ${missing.join(', ')||'database setup'}`}</div>${emailActions}</div>`;
+  detail.innerHTML=`<button class="detail-back" type="button" onclick="returnToQueue()">← Back to list</button><div class="cc-detail-head"><div class="cc-eyebrow">Final client check · ${ccCountdownLabel(record.enddate)}</div><div class="cc-detail-title">${esc(record.Title||'Untitled animation')}</div><div class="cc-detail-sub">Mission ${missionLinksForRecord(record)} · SAP ${sapCodeLink(record.sapcode)} · ${esc(shortReportTypes(record).join(', ')||'No report type')}</div><div class="cc-date-range"><strong>Operation date range</strong>${fd(record.startdate)||'—'} → ${fd(record.enddate)||'—'}</div></div><div class="cc-detail-body"><div class="cc-section"><div class="cc-section-title">Insights Manager</div><div class="cc-check-label">${esc(manager.name)}</div>${manager.email?`<div class="cc-check-help">${esc(manager.email)}</div>`:''}</div><div class="cc-section"><div class="cc-section-title">Final requirements</div>${cc_checkHtml(!!record.reporting_compliant,'Reporting compliance (75% minimum)',complianceHelp,'reporting_compliant',record.id)}${cc_checkHtml(!!record.global_feedback_received,'Global feedback received','Select when final feedback is confirmed','global_feedback_received',record.id)}</div><div class="cc-section"><div class="cc-section-title">Power BI</div>${safeHttpUrl(record.powerbi_url)?`<a class="cc-pbi" style="width:100%;justify-content:center;padding:7px" href="${esc(safeHttpUrl(record.powerbi_url))}" target="_blank" rel="noopener noreferrer">${esc(record.powerbi_title||'Open Power BI report')}</a>`:'<div class="cc-meta">No Power BI link set.</div>'}</div></div><div class="cc-detail-foot"><div class="cc-ready-note" style="color:${allReady?'var(--green)':'var(--amber)'}">${allReady?(emails.length?'All requirements met · client email is ready':'All requirements met · no client email linked'):`Waiting for ${missing.join(', ')||'database setup'}`}</div>${emailActions}</div>`;
 }
 function selectDeliveryTab(id,value){
   const buttons=document.getElementById(id).querySelectorAll('button');
