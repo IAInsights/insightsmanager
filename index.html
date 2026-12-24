@@ -631,6 +631,21 @@ tr.cancelled-row .rec-title{text-decoration:line-through;}
 .cc-detail{display:flex;flex-direction:column}.cc-detail-head{padding:13px 15px;border-bottom:1px solid var(--g200)}.cc-eyebrow{font-size:9.5px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:.05em}.cc-detail-title{font-size:15px;font-weight:700;margin-top:6px}.cc-detail-sub{font-size:10.5px;color:var(--g500);margin-top:4px}.cc-date-range{margin-top:9px;padding:8px 10px;border-radius:7px;background:var(--blue-light);color:var(--blue-dark);font-size:11px}.cc-date-range strong{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}.cc-detail-body{flex:1;overflow:auto;padding:12px 15px}.cc-section+.cc-section{border-top:1px solid var(--g100);margin-top:13px;padding-top:13px}.cc-section-title{font-size:9.5px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px}.cc-check{display:grid;grid-template-columns:23px 1fr auto;align-items:center;gap:8px;min-height:48px}.cc-check+.cc-check{border-top:1px solid var(--g100)}.cc-check-box{width:22px;height:22px;border:1.5px solid var(--g300);border-radius:5px;display:grid;place-items:center;background:#fff;color:var(--g400);font-size:14px;cursor:pointer}.cc-check-box.checked{background:var(--green);border-color:var(--green);color:#fff}.cc-check-label{font-size:11px;font-weight:700}.cc-check-help{font-size:9.5px;color:var(--g500);margin-top:2px}.cc-check-tag{padding:2px 6px;border-radius:10px;background:var(--g100);color:var(--g500);font-size:9.5px}.cc-check-tag.ok{background:var(--green-light);color:var(--green)}.cc-detail-foot{padding:10px 15px;background:var(--g50);border-top:1px solid var(--g200)}.cc-ready-note{font-size:10.5px;color:var(--amber);margin-bottom:7px}.cc-email{display:flex;align-items:center;justify-content:center;width:100%;height:34px;border:0;border-radius:var(--r);background:var(--blue);color:#fff;font-family:inherit;font-size:11.5px;font-weight:700;text-decoration:none;cursor:pointer}.cc-email.disabled{background:var(--g300);color:var(--g500);pointer-events:none}.cc-empty{padding:50px;text-align:center;color:var(--g500)}
 .cc-history{margin:0 20px 12px;background:#fff;border:1px solid var(--g200);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden;flex:0 0 auto}.cc-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid var(--g200);background:var(--g50)}.cc-history-title{font-size:11.5px;font-weight:750;color:var(--g800)}.cc-history-note{font-size:10px;color:var(--g500)}.nav-phase-label{display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.2}
 .nav-phase-label small{font-size:10.5px;font-weight:400;opacity:.85}
+#cc-list{container-type:inline-size;min-width:0}
+#cc-list .cc-table{width:100%;min-width:0;table-layout:fixed}
+#cc-list .cc-table :is(th,td){padding:7px 5px;white-space:normal;overflow-wrap:anywhere}
+#cc-list .cc-name,#cc-history .cc-name{white-space:normal;overflow-wrap:anywhere}
+#cc-list :is(button,a,.cc-alert),#cc-history a{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#cc-history .cc-history-row>*{min-width:0;overflow-wrap:anywhere}
+@container(max-width:650px){
+ #cc-list .cc-table{display:block}
+ #cc-list .cc-table :is(thead,colgroup){display:none}
+ #cc-list .cc-table tbody{display:grid;gap:6px;padding:5px}
+ #cc-list .cc-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px;border:1px solid var(--g200);border-radius:8px}
+ #cc-list .cc-table td{display:block;min-width:0;padding:2px;border:0}
+ #cc-list .cc-table td:first-child,#cc-list .delivery-bi-cell{grid-column:1/-1}
+ #cc-list td[data-label]::before{content:attr(data-label);display:block;color:var(--g500);font-size:10px;font-weight:600}
+}
 .delivery-bi-cell,table th.delivery-bi-cell,table td.delivery-bi-cell{text-align:right}
 .delivery-bi-cell .cc-pbi{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:760px){.cc-history-row>.delivery-bi-cell{grid-column:1/-1}#page4 .wf-row td.delivery-bi-cell,#page9 .cc-row td.delivery-bi-cell{grid-column:1/-1;text-align:right!important}#page9 .cc-row td.delivery-bi-cell::before{content:"Power BI"}}
@@ -645,7 +660,7 @@ tr.cancelled-row .rec-title{text-decoration:line-through;}
 .cc-shell[data-delivery-view="sent"]>#cc-history{display:flex;flex-direction:column;flex:1;min-height:0;margin-top:12px}
 #cc-history .cc-history-list{max-height:none;overflow:auto}
 #delivery-dialog{position:fixed;inset:0;margin:auto;max-height:calc(100dvh - 32px);overflow:auto}
-.cc-history-list{max-height:170px;overflow:auto}.cc-history-row{display:grid;grid-template-columns:minmax(150px,1.5fr) 85px minmax(90px,1fr) minmax(85px,1fr) minmax(85px,1fr) 95px minmax(125px,1.2fr);gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--g100);font-size:10.5px}.cc-history-row:last-child{border-bottom:0}.cc-history-columns{position:sticky;top:0;z-index:1;background:var(--g50);color:var(--g500);font-size:9px;font-weight:750;text-transform:uppercase;letter-spacing:.05em}#delivery-dialog{width:min(390px,calc(100% - 32px));box-sizing:border-box;padding:22px;color:var(--g800);border:1px solid var(--g200);border-radius:12px;box-shadow:0 12px 42px #0003}
+.cc-history-list{max-height:170px;overflow:auto}.cc-history-row{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.85fr) minmax(0,1.3fr);gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--g100);font-size:10.5px}.cc-history-row:last-child{border-bottom:0}.cc-history-columns{position:sticky;top:0;z-index:1;background:var(--g50);color:var(--g500);font-size:9px;font-weight:750;text-transform:uppercase;letter-spacing:.05em}#delivery-dialog{width:min(390px,calc(100% - 32px));box-sizing:border-box;padding:22px;color:var(--g800);border:1px solid var(--g200);border-radius:12px;box-shadow:0 12px 42px #0003}
 #delivery-dialog::backdrop{background:#17243b70}
 #delivery-dialog h3{margin:0;font-size:16px}
 #delivery-dialog p{margin:10px 0 20px;color:var(--g600);overflow-wrap:anywhere}
@@ -981,6 +996,7 @@ body{padding-left:var(--rail);height:100dvh}
  :is(.p2-table,#rc_area table,.ef-table,.cc-table,.wf-table) tbody>tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;border:1px solid var(--g200);border-radius:12px;background:white;gap:6px}
  :is(.p2-table,#rc_area table,.ef-table,.cc-table,.wf-table) tbody>tr>td{display:block;min-width:0!important;max-width:none!important;width:auto!important;height:auto;white-space:normal;overflow-wrap:anywhere;text-align:left!important;border:0;padding:3px!important}
  :is(.p2-table,#rc_area table,.ef-table,.cc-table,.wf-table) td[colspan],.p2-table tr>td:is(:first-child,:nth-child(6)),.ef-table td:nth-child(2){grid-column:1/-1}
+ .cc-table td[data-label]::before{content:attr(data-label)}
  .p2-table td::before,.ef-table td::before,.wf-table td::before,.cc-table td::before,#rc_area td::before{display:block;font-size:10px;font-weight:650;color:var(--g500);margin-bottom:3px}
  .p2-table .sec-row{display:block;border:0;background:transparent}.p2-table td.p2-status-action{border:0;text-align:left}.p2-table :is(input,textarea){max-width:100%}
  .ef-record-name,.ef-record-meta{white-space:normal}.wf-list .selected,.cc-list .selected{outline:2px solid var(--blue);outline-offset:-2px}
@@ -1026,15 +1042,15 @@ body{padding-left:var(--rail);height:100dvh}
 #page4 .wf-table tbody>tr>td:nth-child(6):not([colspan])::before{content:"Special"}
 #page4 .wf-table tbody>tr>td:nth-child(7):not([colspan])::before{content:"Report type"}
 #page4 .wf-table tbody>tr>td:nth-child(8):not([colspan])::before{content:"Power BI"}
-.cc-table tbody>tr>td:nth-child(1):not([colspan])::before{content:"Alert"}
-.cc-table tbody>tr>td:nth-child(2):not([colspan])::before{content:"Animation / Mission"}
-.cc-table tbody>tr>td:nth-child(3):not([colspan])::before{content:"Sector"}
-.cc-table tbody>tr>td:nth-child(4):not([colspan])::before{content:"Reporting Check"}
-.cc-table tbody>tr>td:nth-child(5):not([colspan])::before{content:"SAP code"}
-.cc-table tbody>tr>td:nth-child(6):not([colspan])::before{content:"Operation dates"}
-.cc-table tbody>tr>td:nth-child(7):not([colspan])::before{content:"Compliance"}
-.cc-table tbody>tr>td:nth-child(8):not([colspan])::before{content:"KPIs"}
-.cc-table tbody>tr>td:nth-child(9):not([colspan])::before{content:"Global feedback"}
+
+
+
+
+
+
+
+
+
 #rc_area table tbody>tr>td:nth-child(1):not([colspan])::before{content:"Date / Mission"}
 #rc_area table tbody>tr>td:nth-child(2):not([colspan])::before{content:"Promoter"}
 #rc_area table tbody>tr>td:nth-child(3):not([colspan])::before{content:"Scheduled store"}
@@ -7219,6 +7235,10 @@ function cc_select(id){cc_selectedId=id;cc_render();openSelectedDetail();}
 function cc_checkHtml(value,label,help,field,id){
   return `<div class="cc-check"><button type="button" class="cc-check-box${value?' checked':''}" onclick="cc_toggle(${id},'${field}',${value?'false':'true'})" ${field==='reporting_compliant'&&cc_calculating?'disabled aria-label="Calculating reporting compliance"':''}>${value?'✓':''}</button><div><div class="cc-check-label">${esc(label)}</div><div class="cc-check-help">${esc(help)}</div></div><span class="cc-check-tag${value?' ok':''}">${ccFlagLabel(value)}</span></div>`;
 }
+function cc_reportIdentity(record){
+  const brand=shortBrands(record).join(', ')||String(record.brand||'').trim();
+  return `<div class="cc-name">${esc(record.Title||'Untitled animation')}</div><div class="cc-meta">Mission ${missionLinksForRecord(record)}${brand?' · '+esc(brand):''}</div>`;
+}
 function cc_render(){
   const rows=cc_filteredRows();
   const exportButton=document.getElementById('cc-export-excel');
@@ -7234,11 +7254,11 @@ function cc_render(){
   if(!list)return;
   if(!rows.length){list.innerHTML='<div class="cc-empty">No pending final reports match these filters.</div>';document.getElementById('cc-detail').innerHTML='<div class="cc-empty">No animation selected.</div>';return;}
   if(!rows.some(record=>String(record.id)===String(cc_selectedId)))cc_selectedId=rows[0].id;
-  list.innerHTML=`<table class="cc-table"><colgroup><col style="width:65px"><col style="width:215px"><col style="width:115px"><col style="width:95px"><col style="width:95px"><col style="width:125px"><col style="width:140px"><col style="width:85px"><col style="width:115px"><col style="width:145px"></colgroup><thead><tr><th>Alert</th><th>Animation / mission</th><th>Sector</th><th>Reporting Check</th><th>SAP code</th><th>Operation dates</th><th>Compliance</th><th>KPIs</th><th>Global Feedback</th><th class="delivery-bi-cell">Power BI</th></tr></thead><tbody>${rows.map(record=>{
+  list.innerHTML=`<table class="cc-table"><colgroup><col style="width:25%"><col style="width:6%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:11%"><col style="width:11%"><col style="width:9%"><col style="width:13%"></colgroup><thead><tr><th>Report / Mission</th><th>Alert</th><th>Sector</th><th>Reporting Check</th><th>SAP code</th><th>Operation dates</th><th>Compliance</th><th>Global Feedback</th><th class="delivery-bi-cell">Power BI</th></tr></thead><tbody>${rows.map(record=>{
     const selected=String(record.id)===String(cc_selectedId);
     const pct=Number.isFinite(record.reporting_compliance_pct)?`${record.reporting_compliance_pct}% · ${record.reporting_compliance_reported}/${record.reporting_compliance_total}`:cc_calculating&&record.startdate&&record.enddate?'Calculating…':'Unavailable';
     const absent=Number(record.reporting_compliance_absent)||0,backup=Number(record.reporting_compliance_backup)||0;
-    return `<tr class="cc-row${selected?' selected':''}" onclick="cc_select(${record.id})"><td><span class="cc-alert">${ccCountdownLabel(record.enddate)}</span></td><td><div class="cc-name">${esc(record.Title||'Untitled animation')}</div><div class="cc-meta">${esc(ccRecordClient(record))}</div><div class="cc-meta">Mission ${missionLinksForRecord(record)}</div></td><td><div class="cc-sector">${esc(ccRecordSectors(record).join(', ')||'—')}</div></td><td><button class="cc-mission" onclick="event.stopPropagation();cc_openReporting(${record.id})">Open check →</button></td><td><span class="cc-sap">${sapCodeLink(record.sapcode)}</span></td><td><div>${fd(record.startdate)||'—'}</div><div class="cc-meta">to ${fd(record.enddate)||'—'}</div></td><td>${Number.isFinite(record.reporting_compliance_pct)?`<span class="cc-status ${record.reporting_compliant?'ok':'missing'}">${pct}</span><div class="cc-meta">Absent: ${absent}${backup?` · Backup: ${backup}`:''}</div>`:`<span class="cc-meta">${pct}</span>`}</td><td><span class="cc-status ${record.kpis_ok?'ok':'missing'}">${record.kpis_ok?'✓ OK':'✕ Missing'}</span></td><td><span class="cc-status ${record.global_feedback_received?'ok':'missing'}">${record.global_feedback_received?'✓ Received':'✕ Missing'}</span></td><td class="delivery-bi-cell">${cc_deliveryBiLink(record)}</td></tr>`;
+    return `<tr class="cc-row${selected?' selected':''}" onclick="cc_select(${record.id})"><td data-label="Report / Mission">${cc_reportIdentity(record)}</td><td data-label="Alert"><span class="cc-alert">${ccCountdownLabel(record.enddate)}</span></td><td data-label="Sector"><div class="cc-sector">${esc(ccRecordSectors(record).join(', ')||'—')}</div></td><td data-label="Reporting Check"><button class="cc-mission" onclick="event.stopPropagation();cc_openReporting(${record.id})">Open check →</button></td><td data-label="SAP code"><span class="cc-sap">${sapCodeLink(record.sapcode)}</span></td><td data-label="Operation dates"><div>${fd(record.startdate)||'—'}</div><div class="cc-meta">to ${fd(record.enddate)||'—'}</div></td><td data-label="Compliance">${Number.isFinite(record.reporting_compliance_pct)?`<span class="cc-status ${record.reporting_compliant?'ok':'missing'}">${pct}</span><div class="cc-meta">Absent: ${absent}${backup?` · Backup: ${backup}`:''}</div>`:`<span class="cc-meta">${pct}</span>`}</td><td data-label="Global Feedback"><span class="cc-status ${record.global_feedback_received?'ok':'missing'}">${record.global_feedback_received?'✓ Received':'✕ Missing'}</span></td><td data-label="Power BI" class="delivery-bi-cell">${cc_deliveryBiLink(record)}</td></tr>`;
   }).join('')}</tbody></table>`;
   cc_renderDetail(rows.find(record=>String(record.id)===String(cc_selectedId))||rows[0]);
 }
@@ -7281,8 +7301,8 @@ function cc_deliveryBiLink(record){
 function cc_renderHistory(){
   const root=document.getElementById('cc-history');if(!root)return;
   const rows=cc_filteredRows(cc_sentRows).sort((a,b)=>String(b.final_delivered_report||'').localeCompare(String(a.final_delivered_report||'')));
-  const headings='<div class="cc-history-row cc-history-columns"><span>Report / Mission</span><span>SAP code</span><span>Client</span><span>Brand</span><span>Sector</span><span>Sent date</span><span class="delivery-bi-cell">Power BI</span></div>';
-  root.innerHTML=`<div class="cc-history-head"><span class="cc-history-title">Last sent reports · ${rows.length}</span><span class="cc-history-note">${esc(cc_historyMessage||'Showing reports sent during the last 30 days.')}</span></div><div class="cc-history-list">${rows.length?headings+rows.map(record=>`<div class="cc-history-row"><div><strong>${esc(record.Title||'Untitled animation')}</strong><div class="cc-meta">Mission ${missionLinksForRecord(record)}</div></div><div><span class="cc-sap">${sapCodeLink(record.sapcode)}</span></div><div>${esc(ccRecordClient(record)||'—')}</div><div>${esc(shortBrands(record).join(', ')||record.brand||'—')}</div><div>${esc(ccRecordSectors(record).join(', ')||'—')}</div><div class="cc-history-date">${fd(record.final_delivered_report)||'—'}${deliveryUndoButton(record,'closing')}</div><div class="delivery-bi-cell">${cc_deliveryBiLink(record)}</div></div>`).join(''):cc_historyMessage?'':'<div class="cc-empty" style="padding:18px">No final reports were sent during the last 30 days.</div>'}</div>`;
+  const headings='<div class="cc-history-row cc-history-columns"><span>Report / Mission</span><span>SAP code</span><span>Client</span><span>Sector</span><span>Sent date</span><span class="delivery-bi-cell">Power BI</span></div>';
+  root.innerHTML=`<div class="cc-history-head"><span class="cc-history-title">Last sent reports · ${rows.length}</span><span class="cc-history-note">${esc(cc_historyMessage||'Showing reports sent during the last 30 days.')}</span></div><div class="cc-history-list">${rows.length?headings+rows.map(record=>`<div class="cc-history-row"><div>${cc_reportIdentity(record)}</div><div><span class="cc-sap">${sapCodeLink(record.sapcode)}</span></div><div>${esc(ccRecordClient(record)||'—')}</div><div>${esc(ccRecordSectors(record).join(', ')||'—')}</div><div class="cc-history-date">${fd(record.final_delivered_report)||'—'}${deliveryUndoButton(record,'closing')}</div><div class="delivery-bi-cell">${cc_deliveryBiLink(record)}</div></div>`).join(''):cc_historyMessage?'':'<div class="cc-empty" style="padding:18px">No final reports were sent during the last 30 days.</div>'}</div>`;
 }
 async function cc_toggle(id,field,value){
   try{await sbPatch('InsightsTracking',id,{[field]:value});const record=cc_rows.find(item=>String(item.id)===String(id));if(record)record[field]=value;cc_rememberEdit(id,{[field]:value});cc_schemaReady=true;cc_render();toast('Closing check updated.','success');}catch(error){toast('Could not save this check. Confirm the Closing Check columns exist in Supabase.','error');}
