@@ -642,6 +642,13 @@ tr.cancelled-row .rec-title{text-decoration:line-through;}
 }
 .nav-phase-label{display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.2}
 .nav-phase-label small{font-size:10.5px;font-weight:400;opacity:.85}
+@media(min-width:901px){
+ #page9 .cc-shell{min-width:0;min-height:0;overflow:hidden}
+ #page9 .cc-body{flex:1 1 0%;min-width:0;min-height:0;width:100%;box-sizing:border-box;grid-template-columns:minmax(0,1fr) clamp(260px,28%,440px);grid-template-rows:minmax(0,1fr);align-items:stretch;padding:10px 12px;overflow:hidden}
+ #page9 .cc-body>:is(.cc-list,.cc-detail){min-width:0;min-height:0;max-height:none}
+ #page9 #cc-history{margin:10px 12px}
+ #page9 #cc-history .cc-history-row{grid-template-columns:minmax(0,2fr) minmax(0,.7fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,.8fr) minmax(0,2fr)}
+}
 #cc-list{container-type:inline-size;min-width:0}
 #cc-list .cc-table{width:100%;min-width:0;table-layout:fixed}
 #cc-list .cc-table :is(th,td){padding:7px 5px;white-space:normal;overflow-wrap:anywhere}
@@ -7264,7 +7271,7 @@ function cc_render(){
   if(!list)return;
   if(!rows.length){list.innerHTML='<div class="cc-empty">No pending final reports match these filters.</div>';document.getElementById('cc-detail').innerHTML='<div class="cc-empty">No animation selected.</div>';return;}
   if(!rows.some(record=>String(record.id)===String(cc_selectedId)))cc_selectedId=rows[0].id;
-  list.innerHTML=`<table class="cc-table"><colgroup><col style="width:25%"><col style="width:6%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:11%"><col style="width:11%"><col style="width:9%"><col style="width:13%"></colgroup><thead><tr><th>Report / Mission</th><th>Alert</th><th>Sector</th><th>Reporting Check</th><th>SAP code</th><th>Operation dates</th><th>Compliance</th><th>Global Feedback</th><th class="delivery-bi-cell">Power BI</th></tr></thead><tbody>${rows.map(record=>{
+  list.innerHTML=`<table class="cc-table"><colgroup><col style="width:22%"><col style="width:5%"><col style="width:7%"><col style="width:8%"><col style="width:7%"><col style="width:9%"><col style="width:10%"><col style="width:7%"><col style="width:25%"></colgroup><thead><tr><th>Report / Mission</th><th>Alert</th><th>Sector</th><th>Reporting Check</th><th>SAP code</th><th>Operation dates</th><th>Compliance</th><th>Global Feedback</th><th class="delivery-bi-cell">Power BI</th></tr></thead><tbody>${rows.map(record=>{
     const selected=String(record.id)===String(cc_selectedId);
     const pct=Number.isFinite(record.reporting_compliance_pct)?`${record.reporting_compliance_pct}% · ${record.reporting_compliance_reported}/${record.reporting_compliance_total}`:cc_calculating&&record.startdate&&record.enddate?'Calculating…':'Unavailable';
     const absent=Number(record.reporting_compliance_absent)||0,backup=Number(record.reporting_compliance_backup)||0;
